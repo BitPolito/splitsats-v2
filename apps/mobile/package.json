@@ -1,0 +1,22 @@
+{
+  "name": "@splitsats/mobile",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Thin Expo Prebuild mobile shell wiring @splitsats/core, wallet adapters, @splitsats/app-state, and @splitsats/ui",
+  "main": "./index.ts",
+  "dependencies": {
+    "@splitsats/app-state": "workspace:*",
+    "@splitsats/core": "workspace:*",
+    "@splitsats/ui": "workspace:*",
+    "@splitsats/wallet-ark": "workspace:*",
+    "@splitsats/wallet-contract": "workspace:*",
+    "@splitsats/wallet-lightning": "workspace:*",
+    "@splitsats/wallet-liquid": "workspace:*",
+    "@splitsats/wallet-rgb": "workspace:*",
+    "@splitsats/wallet-spark": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No tests yet for @splitsats/mobile\""
+  }
+}

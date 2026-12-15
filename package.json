@@ -1,0 +1,21 @@
+{
+  "name": "splitsats-v2",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Decentralized, trust-minimized multi-protocol Bitcoin & Nostr expense-sharing mobile app",
+  "packageManager": "pnpm@10.0.0",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "turbo": "^2.4.0",
+    "typescript": "^5.7.0"
+  }
+}

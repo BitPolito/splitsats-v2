@@ -1,0 +1,15 @@
+{
+  "name": "@splitsats/wallet-spark",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@splitsats/wallet-contract": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No tests yet for @splitsats/wallet-spark\""
+  }
+}

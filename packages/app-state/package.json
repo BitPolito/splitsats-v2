@@ -1,0 +1,19 @@
+{
+  "name": "@splitsats/app-state",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@splitsats/core": "workspace:*",
+    "@splitsats/wallet-contract": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No tests yet for @splitsats/app-state\""
+  }
+}
