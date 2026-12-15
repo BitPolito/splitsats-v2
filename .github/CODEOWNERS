@@ -1,0 +1,28 @@
+# CODEOWNERS — Map each module to the responsible teammate once GitHub handles are finalized.
+#
+# Layer 0 — Frozen shared contract (requires PM / multi-dev approval)
+/packages/wallet-contract/            @pm-handle
+
+# Dev 1 — Ledger & Headless State
+/packages/core/src/ledger/            @dev1-handle
+/packages/app-state/                  @dev1-handle
+
+# Dev 2 — Nostr & Privacy Transport
+/packages/core/src/nostr-sync/        @dev2-handle
+
+# Dev 3 — Keyring, Lightning & Cross-Protocol Router
+/packages/core/src/keyring/           @dev3-handle
+/packages/core/src/router/            @dev3-handle
+/packages/wallet-lightning/           @dev3-handle
+
+# Dev 4 — Off-Chain BTC L2s (Ark & Spark)
+/packages/wallet-ark/                 @dev4-handle
+/packages/wallet-spark/               @dev4-handle
+
+# Dev 5 — Multi-Asset / Stablecoin Protocols (Liquid & RGB)
+/packages/wallet-liquid/              @dev5-handle
+/packages/wallet-rgb/                 @dev5-handle
+
+# Dev 6 — Design System, Themes & Mobile Screens
+/packages/ui/                         @dev6-handle
+/apps/mobile/src/app/                 @dev6-handle

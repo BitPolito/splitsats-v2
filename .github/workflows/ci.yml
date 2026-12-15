@@ -1,0 +1,20 @@
+# CI Pipeline Placeholder
+#
+# What should sit here:
+# - Trigger on pull_request and push to main
+# - Install pnpm workspace dependencies with caching
+# - Run `pnpm typecheck`, `pnpm lint` (including module boundary checks), and `pnpm test` via Turborepo
+# - Optional scheduled / release job: Expo Prebuild native linker smoke test for iOS & Android
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "Configure pnpm + turbo typecheck/lint/test once dependencies are installed"
