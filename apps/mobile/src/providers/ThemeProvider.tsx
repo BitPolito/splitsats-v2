@@ -1,10 +1,11 @@
-/**
- * @splitsats/mobile/providers — ThemeProvider (Dev 6)
- *
- * What should sit here:
- * - Mounts @splitsats/ui ThemeContext with all registered ThemeContract presets
- *   (bitpolitoTheme, minimalLightTheme, cypherpunkTheme, and future community themes)
- * - Persists the user's selected theme ID locally and supports instant runtime theme switching
- */
+import React from 'react';
+import { DEFAULT_THEME_ID, ThemeProvider as UiThemeProvider } from '@splitsats/ui';
 
-export {};
+export interface AppThemeProviderProps {
+  children: React.ReactNode;
+}
+
+/** Mounts @splitsats/ui ThemeProvider defaulting to PoliTo Dot-Matrix Light. */
+export function AppThemeProvider({ children }: AppThemeProviderProps) {
+  return <UiThemeProvider initialThemeId={DEFAULT_THEME_ID}>{children}</UiThemeProvider>;
+}

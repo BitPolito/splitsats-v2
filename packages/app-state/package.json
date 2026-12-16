@@ -12,6 +12,10 @@
   "peerDependencies": {
     "react": ">=18.0.0"
   },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "echo \"No tests yet for @splitsats/app-state\""

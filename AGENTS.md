@@ -58,7 +58,7 @@ This is a `pnpm` + `Turborepo` monorepo with strict one-way dependencies:
 
 - Check `.github/CODEOWNERS` and `docs/ARCHITECTURE.md` before editing files outside your assigned package.
 - Keep PRs scoped to a **single package or feature**. Do not touch sibling `packages/wallet-*` packages unless updating a shared contract approved by the PM.
-- UI developers (`packages/ui`, `apps/mobile/src/app`) should develop against `packages/app-state/src/mocks/mockViewModel.ts` so UI progress is never blocked by wallet SDK integration.
+- UI developers (`packages/ui`, `apps/mobile/src/app`) should develop against `SplitSatsStateProvider` (passing optional `initialSnapshot` fixtures or `createEmptyAppSnapshot()` from `@splitsats/app-state`) so UI progress is never blocked by wallet SDK integration.
 - When implementing a `packages/wallet-*` adapter, it MUST pass `packages/wallet-contract/src/conformance-suite.ts` before merging.
 
 ---

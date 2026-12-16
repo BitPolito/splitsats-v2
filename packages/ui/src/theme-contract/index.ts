@@ -2,38 +2,81 @@
  * ThemeContract (@splitsats/ui)
  *
  * Strict semantic design tokens that every drop-in theme must implement.
- * Notice: ZERO imports from @splitsats/core or any wallet SDK.
+ * Notice: ZERO imports from @splitsats/core, @splitsats/app-state, or any wallet SDK.
+ * Components consume ONLY these semantic tokens so new themes drop in without editing components.
  */
+
+export type UiProtocolId = 'ark' | 'spark' | 'lightning' | 'liquid' | 'rgb';
+export type HeroPatternStyle = 'dots' | 'scanlines' | 'grid' | 'none';
+
+export interface ThemeProtocolColors {
+  fg: string;
+  bg: string;
+  border: string;
+}
+
+export interface ThemeShadow {
+  color: string;
+  offsetX: number;
+  offsetY: number;
+  opacity: number;
+  radius: number;
+  elevation: number;
+}
 
 export interface ThemeContract {
   id: string;
   name: string;
+  description: string;
   mode: 'light' | 'dark';
   colors: {
     background: string;
     surface: string;
+    surfaceMuted: string;
     surfaceElevated: string;
     textPrimary: string;
     textSecondary: string;
     accent: string;
+    accentSecondary: string;
     accentContrast: string;
+    brandMarkBg: string;
+    brandMarkFg: string;
+    brandMarkBorder: string;
+    heroStart: string;
+    heroEnd: string;
+    heroBorder: string;
+    heroText: string;
+    heroTextMuted: string;
+    heroOverlaySurface: string;
+    heroOverlayBorder: string;
+    heroPrimaryBtnBg: string;
+    heroPrimaryBtnFg: string;
+    heroSecondaryBtnBg: string;
+    heroSecondaryBtnFg: string;
+    heroSecondaryBtnBorder: string;
     success: string;
+    successBg: string;
     warning: string;
+    warningBg: string;
     danger: string;
+    dangerBg: string;
     border: string;
-    protocols: {
-      ark: string;
-      spark: string;
-      lightning: string;
-      liquid: string;
-      rgb: string;
-    };
+    dockSurface: string;
+    dockBorder: string;
+    modalBackdrop: string;
+    protocols: Record<UiProtocolId, ThemeProtocolColors>;
   };
   radii: {
+    xs: number;
     sm: number;
     md: number;
     lg: number;
+    xl: number;
     full: number;
+  };
+  borders: {
+    cardWidth: number;
+    activeWidth: number;
   };
   spacing: {
     xs: number;
@@ -44,6 +87,22 @@ export interface ThemeContract {
   };
   typography: {
     fontFamilySans: string;
+    fontFamilyDisplay: string;
     fontFamilyMono: string;
+  };
+  shadows: {
+    card: ThemeShadow;
+    hero: ThemeShadow;
+    dock: ThemeShadow;
+    primaryButton: ThemeShadow;
+  };
+  surfaceStyle: {
+    stealthHero: boolean;
+    heroPattern: HeroPatternStyle;
+    heroPatternColor: string;
+    cornerBrackets: boolean;
+    squareStatusLeds: boolean;
+    activeDockBorder: boolean;
+    heroWatermarkOpacity: number;
   };
 }
