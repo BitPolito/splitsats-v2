@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "private": true,
   "description": "Decentralized, trust-minimized multi-protocol Bitcoin & Nostr expense-sharing mobile app",
-  "packageManager": "pnpm@10.0.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=20.0.0"
   },

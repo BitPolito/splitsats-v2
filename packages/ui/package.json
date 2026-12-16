@@ -7,7 +7,14 @@
   "types": "./src/index.ts",
   "peerDependencies": {
     "react": ">=18.0.0",
-    "react-native": ">=0.76.0"
+    "react-native": ">=0.76.0",
+    "react-native-svg": ">=15.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "react-native": "^0.79.0",
+    "react-native-svg": "^15.11.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
