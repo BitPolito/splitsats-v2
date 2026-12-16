@@ -1,11 +1,19 @@
-/**
- * @splitsats/mobile/providers — CoreProvider (Dev 3 + Dev 1)
- *
- * What should sit here:
- * - Composition root that wires platform adapters (sqlite-storage, secure-seed) and instantiates
- *   all 5 wallet adapters (Ark, Spark, Lightning, Liquid, RGB) into SplitSatsClient
- * - Hooks React Native AppState foreground/background events into SplitSatsClient lifecycle methods
- * - Supports a `USE_MOCK_CORE=true` flag so UI developers can run the full app on mockViewModel fixtures
- */
+import React from 'react';
+import { SplitSatsStateProvider, type AppStateSnapshot } from '@splitsats/app-state';
 
-export {};
+export interface CoreProviderProps {
+  initialSnapshot?: AppStateSnapshot;
+  children: React.ReactNode;
+}
+
+/**
+ * Composition root wiring headless @splitsats/app-state.
+ * Defaults to clean empty state when no hydrated core snapshot is passed.
+ */
+export function CoreProvider({ initialSnapshot, children }: CoreProviderProps) {
+  return (
+    <SplitSatsStateProvider {...(initialSnapshot ? { initialSnapshot } : {})}>
+      {children}
+    </SplitSatsStateProvider>
+  );
+}
