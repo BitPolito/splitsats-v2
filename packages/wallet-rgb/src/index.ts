@@ -8,7 +8,17 @@
  *   instead of relying solely on a centralized RGB proxy server
  */
 
-import type { WalletProtocol } from '@splitsats/wallet-contract';
+import type { ProtocolId, WalletProtocol } from '@splitsats/wallet-contract';
+
+/**
+ * Availability manifest read by apps/mobile to decide whether this wallet is offered during
+ * onboarding and in Settings. Owned by this package's maintainer: flip `ready` to `true` only once
+ * `createRgbWallet()` is fully implemented and passes the wallet-contract conformance suite.
+ */
+export const rgbWalletManifest: { readonly id: ProtocolId; readonly ready: boolean } = {
+  id: 'rgb',
+  ready: false,
+};
 
 export function createRgbWallet(): WalletProtocol {
   throw new Error('Not implemented: @splitsats/wallet-rgb');
