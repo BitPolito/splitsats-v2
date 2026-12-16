@@ -13,7 +13,7 @@ import {
   useTheme,
 } from '@splitsats/ui';
 
-/** Progressive 12-Word BIP-39 Seed Backup Screen protecting all 5 wallets + Nostr NIP-06 identity. */
+/** Progressive 12-Word BIP-39 Seed Backup Screen protecting all wallets + Nostr NIP-06 identity. */
 export default function SeedBackupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -27,7 +27,7 @@ export default function SeedBackupScreen() {
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <StackScreenHeader
           title="Recovery Phrase"
-          subtitle="Single BIP-39 seed for Nostr + all 5 wallets"
+          subtitle="Single BIP-39 seed for Nostr + all your wallets"
           onBack={() => router.back()}
         />
 
@@ -49,9 +49,7 @@ export default function SeedBackupScreen() {
               <HealthBanner
                 tone={seedBackedUp ? 'success' : 'warning'}
                 title={
-                  seedBackedUp
-                    ? 'Recovery phrase verified ✓'
-                    : 'Write these words on paper offline'
+                  seedBackedUp ? 'Recovery phrase verified ✓' : 'Write these words on paper offline'
                 }
                 subtitle="SplitSats has zero servers. Only this phrase can recover your Ark, Spark, Lightning, Liquid, and RGB funds."
               />

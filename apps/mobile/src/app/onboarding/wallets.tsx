@@ -1,12 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useWalletSelection, type WalletProtocolItem } from '@splitsats/app-state';
+import {
+  formatAssetAmount,
+  useWalletSelection,
+  type WalletProtocolItem,
+} from '@splitsats/app-state';
 import { Button, Card, EmptyState, useTheme } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
 import { WalletToggleRow } from '../../components/WalletToggleRow.js';
 
 type WalletId = WalletProtocolItem['protocol'];
+
+/** Picker shows what a wallet is for, not its sync status (nothing has synced yet). */
+function describeWallet(wallet: WalletProtocolItem): string {
+  return wallet.subtitle.split(' · ')[0] ?? wallet.subtitle;
+}
 
 /** First-run wallet picker — lists implemented wallets and saves which ones the user wants. */
 export default function OnboardingWalletsScreen() {
@@ -17,15 +26,24 @@ export default function OnboardingWalletsScreen() {
   const [picked, setPicked] = useState<WalletId[]>(() => options.map((o) => o.wallet.protocol));
 
   useEffect(() => {
-    if (onboardingComplete) router.replace('/(tabs)/wallet');
+    if (onboardingComplete) router.replace('/(tabs)');
   }, [onboardingComplete, router]);
 
-  const toggle = (protocol: WalletId) =>
+  const fundedIds = options.filter((o) => o.holdsFunds).map((o) => o.wallet.protocol);
+  const toggle = (protocol: WalletId) => {
+    // A wallet that already holds funds (e.g. after a seed restore) can't be hidden.
+    if (fundedIds.includes(protocol)) return;
     setPicked((prev) =>
       prev.includes(protocol) ? prev.filter((p) => p !== protocol) : [...prev, protocol]
     );
+  };
 
   const noneAvailable = options.length === 0;
+  const continueLabel = noneAvailable
+    ? 'Continue'
+    : picked.length === 0
+      ? 'Pick at least one wallet'
+      : `Continue with ${picked.length} ${picked.length === 1 ? 'wallet' : 'wallets'}`;
 
   return (
     <OnboardingFrame
@@ -34,7 +52,7 @@ export default function OnboardingWalletsScreen() {
       footer={
         <>
           <Button
-            label={noneAvailable ? 'Continue' : `Continue with ${picked.length}`}
+            label={continueLabel}
             fullWidth
             disabled={!noneAvailable && picked.length === 0}
             onPress={() => completeWalletOnboarding(picked)}
@@ -66,13 +84,18 @@ export default function OnboardingWalletsScreen() {
         />
       ) : (
         <Card padded={false}>
-          {options.map(({ wallet }, idx) => (
+          {options.map(({ wallet, holdsFunds }, idx) => (
             <WalletToggleRow
               key={wallet.protocol}
               protocol={wallet.protocol}
               title={wallet.title}
-              subtitle={wallet.subtitle}
-              enabled={picked.includes(wallet.protocol)}
+              subtitle={describeWallet(wallet)}
+              enabled={holdsFunds || picked.includes(wallet.protocol)}
+              {...(holdsFunds
+                ? {
+                    note: `Holds ${formatAssetAmount(wallet.primaryAsset, wallet.primaryConfirmed + wallet.primaryPending)} · stays on`,
+                  }
+                : {})}
               showDivider={idx > 0}
               onPress={() => toggle(wallet.protocol)}
             />

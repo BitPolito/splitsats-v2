@@ -8,7 +8,11 @@ import type {
   NewGroupInput,
   WalletToggleResult,
 } from './types.js';
-import { getDisableBlockReason, sanitizeWalletPick } from './wallet-selection.js';
+import {
+  getDisableBlockReason,
+  resolveOnboardingPick,
+  sanitizeWalletPick,
+} from './wallet-selection.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -21,7 +25,7 @@ export interface SplitSatsStoreValue {
   createGroup: (input: NewGroupInput) => string;
   addExpense: (input: NewExpenseInput) => void;
   markDebtSettled: (debtId: string, queuedOffline: boolean) => void;
-  /** Saves the first-run wallet pick and marks onboarding as done. */
+  /** Saves the first-run wallet pick (funded wallets are always kept on) and marks onboarding as done. */
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
@@ -213,7 +217,11 @@ export function SplitSatsStateProvider({
       ...prev,
       walletSelection: {
         ...prev.walletSelection,
-        enabledProtocols: sanitizeWalletPick(enabled, prev.walletSelection.availableProtocols),
+        enabledProtocols: resolveOnboardingPick(
+          enabled,
+          prev.wallets,
+          prev.walletSelection.availableProtocols
+        ),
         onboardingComplete: true,
       },
     }));

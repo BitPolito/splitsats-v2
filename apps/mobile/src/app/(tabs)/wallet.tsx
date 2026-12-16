@@ -10,6 +10,7 @@ import {
   useBalances,
   usePreferences,
   useWalletBackup,
+  useWalletSelection,
   type WalletProtocolItem,
 } from '@splitsats/app-state';
 import {
@@ -36,6 +37,7 @@ export default function WalletTabScreen() {
   const { wallets, totals } = useBalances();
   const { preferences, sync } = usePreferences();
   const { seedBackedUp, vtxoNeedsRefresh, vtxoRefreshDaysLeft, renewArkVtxo } = useWalletBackup();
+  const { hasAvailableWallets, hiddenFundedWallets, setWalletEnabled } = useWalletSelection();
 
   const [selectedWallet, setSelectedWallet] = useState<WalletProtocolItem | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -48,6 +50,10 @@ export default function WalletTabScreen() {
         : 'Synced';
 
   const hasFunds = totals.totalBtcSats > 0n || totals.totalUsdtMinor > 0n;
+  const hasWallets = wallets.length > 0;
+  const usdtWalletTitles = wallets
+    .filter((w) => w.protocol === 'liquid' || w.protocol === 'rgb')
+    .map((w) => w.title);
 
   return (
     <ScreenTransition
@@ -76,21 +82,43 @@ export default function WalletTabScreen() {
             eyebrow="Self-Custodial Total"
             primaryValue={formatBigIntGrouped(totals.totalBtcSats)}
             primaryUnit="sats"
-            subtitle={`+ ${formatMinorCurrency(totals.totalUsdtMinor, '', {
-              suffix: 'USDT',
-            })} (Liquid & RGB20)`}
+            {...(usdtWalletTitles.length > 0
+              ? {
+                  subtitle: `+ ${formatMinorCurrency(totals.totalUsdtMinor, '', {
+                    suffix: 'USDT',
+                  })} (${usdtWalletTitles.join(' & ')})`,
+                }
+              : {})}
             watermark="b-icon"
-            primaryActionLabel="Receive QR"
-            onPrimaryAction={() => router.push('/wallet/receive')}
-            secondaryActionLabel="Send / Scan"
-            onSecondaryAction={() => router.push('/wallet/send')}
+            {...(hasWallets
+              ? {
+                  primaryActionLabel: 'Receive QR',
+                  onPrimaryAction: () => router.push('/wallet/receive'),
+                  secondaryActionLabel: 'Send / Scan',
+                  onSecondaryAction: () => router.push('/wallet/send'),
+                }
+              : {})}
           />
+
+          {hiddenFundedWallets.map((w) => (
+            <HealthBanner
+              key={`hidden-${w.protocol}`}
+              tone="warning"
+              title={`${w.title} is turned off but holds ${formatAssetAmount(
+                w.primaryAsset,
+                w.primaryConfirmed + w.primaryPending
+              )}`}
+              subtitle="Turn it back on to see and move these funds."
+              actionLabel="Turn On"
+              onPressAction={() => setWalletEnabled(w.protocol, true)}
+            />
+          ))}
 
           {hasFunds && !seedBackedUp ? (
             <HealthBanner
               tone="info"
               title="Back up your 12-word phrase"
-              subtitle="Protects all 5 wallets on a single seed."
+              subtitle="Protects all your wallets on a single seed."
               actionLabel="Back Up"
               onPressAction={() => router.push('/wallet/backup')}
             />
@@ -106,46 +134,54 @@ export default function WalletTabScreen() {
             />
           ) : null}
 
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingTop: 2,
-            }}
-          >
-            <Text
+          {hasAvailableWallets ? (
+            <View
               style={{
-                fontFamily: theme.typography.fontFamilySans,
-                fontSize: 12,
-                fontWeight: '700',
-                textTransform: 'uppercase',
-                letterSpacing: 0.8,
-                color: theme.colors.textSecondary,
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingTop: 2,
               }}
-            >
-              {wallets.length} Embedded Protocols
-            </Text>
-            <Pressable
-              onPress={() => setSelectedWallet(wallets[0] ?? null)}
-              style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}
             >
               <Text
                 style={{
                   fontFamily: theme.typography.fontFamilySans,
                   fontSize: 12,
                   fontWeight: '700',
-                  color: theme.colors.accent,
+                  textTransform: 'uppercase',
+                  letterSpacing: 0.8,
+                  color: theme.colors.textSecondary,
                 }}
               >
-                Recovery &amp; Exit ›
+                Your Wallets ({wallets.length})
               </Text>
-            </Pressable>
-          </View>
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => router.push('/(tabs)/settings')}
+                style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}
+              >
+                <Text
+                  style={{
+                    fontFamily: theme.typography.fontFamilySans,
+                    fontSize: 12,
+                    fontWeight: '700',
+                    color: theme.colors.accent,
+                  }}
+                >
+                  Manage ›
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
 
-          {wallets.length === 0 ? (
+          {!hasAvailableWallets ? (
             <EmptyState
-              title="No wallets enabled"
+              title="Wallets are coming soon"
+              subtitle="None of the wallets are ready in this build yet. They will show up here automatically."
+            />
+          ) : !hasWallets ? (
+            <EmptyState
+              title="No wallets turned on"
               subtitle="Turn on the wallets you want to use from Settings."
               actionLabel="Manage Wallets"
               onPressAction={() => router.push('/(tabs)/settings')}

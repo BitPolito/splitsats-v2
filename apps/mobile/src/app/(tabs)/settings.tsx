@@ -36,7 +36,7 @@ export default function SettingsTabScreen() {
   const { theme, themes, setThemeId } = useTheme();
   const { preferences, sync, toggleProtocolMode } = usePreferences();
   const { seedBackedUp, customEndpoints } = useWalletBackup();
-  const { options: walletOptions, toggleWallet } = useWalletSelection();
+  const { options: walletOptions, enabledProtocols, toggleWallet } = useWalletSelection();
 
   const [blockedWallet, setBlockedWallet] = useState<{
     protocol: WalletId;
@@ -135,6 +135,56 @@ export default function SettingsTabScreen() {
               color: theme.colors.textSecondary,
             }}
           >
+            Wallets
+          </Text>
+
+          <Card padded={false}>
+            {walletOptions.length === 0 ? (
+              <View style={{ padding: theme.spacing.md }}>
+                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                  Wallets are coming soon. None are ready in this build yet.
+                </Text>
+              </View>
+            ) : (
+              walletOptions.map(({ wallet, enabled, disableBlockedReason }, idx) => (
+                <WalletToggleRow
+                  key={wallet.protocol}
+                  protocol={wallet.protocol}
+                  title={wallet.title}
+                  subtitle={wallet.subtitle}
+                  enabled={enabled}
+                  {...(enabled && disableBlockedReason
+                    ? { note: BLOCKED_NOTE[disableBlockedReason] }
+                    : {})}
+                  showDivider={idx > 0}
+                  onPress={() => {
+                    const result = toggleWallet(wallet.protocol);
+                    if (
+                      !result.ok &&
+                      (result.reason === 'holds-funds' || result.reason === 'last-enabled')
+                    ) {
+                      setBlockedWallet({
+                        protocol: wallet.protocol,
+                        title: wallet.title,
+                        reason: result.reason,
+                      });
+                    }
+                  }}
+                />
+              ))
+            )}
+          </Card>
+
+          <Text
+            style={{
+              fontFamily: theme.typography.fontFamilySans,
+              fontSize: 12,
+              fontWeight: '700',
+              textTransform: 'uppercase',
+              letterSpacing: 0.8,
+              color: theme.colors.textSecondary,
+            }}
+          >
             Appearance &amp; Themes
           </Text>
 
@@ -201,56 +251,6 @@ export default function SettingsTabScreen() {
                 </Pressable>
               );
             })}
-          </Card>
-
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilySans,
-              fontSize: 12,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: 0.8,
-              color: theme.colors.textSecondary,
-            }}
-          >
-            Wallets
-          </Text>
-
-          <Card padded={false}>
-            {walletOptions.length === 0 ? (
-              <View style={{ padding: theme.spacing.md }}>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
-                  No wallets are available in this build yet.
-                </Text>
-              </View>
-            ) : (
-              walletOptions.map(({ wallet, enabled, disableBlockedReason }, idx) => (
-                <WalletToggleRow
-                  key={wallet.protocol}
-                  protocol={wallet.protocol}
-                  title={wallet.title}
-                  subtitle={wallet.subtitle}
-                  enabled={enabled}
-                  {...(enabled && disableBlockedReason
-                    ? { note: BLOCKED_NOTE[disableBlockedReason] }
-                    : {})}
-                  showDivider={idx > 0}
-                  onPress={() => {
-                    const result = toggleWallet(wallet.protocol);
-                    if (
-                      !result.ok &&
-                      (result.reason === 'holds-funds' || result.reason === 'last-enabled')
-                    ) {
-                      setBlockedWallet({
-                        protocol: wallet.protocol,
-                        title: wallet.title,
-                        reason: result.reason,
-                      });
-                    }
-                  }}
-                />
-              ))
-            )}
           </Card>
 
           <Card padded={false}>
@@ -348,7 +348,7 @@ export default function SettingsTabScreen() {
                   Sovereignty &amp; Custom Servers
                 </Text>
                 <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
-                  Nostr relays, Ark ASP, Electrum, Blossom
+                  Nostr relays and wallet servers
                 </Text>
               </View>
               <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textSecondary }}>
@@ -369,34 +369,36 @@ export default function SettingsTabScreen() {
               >
                 {(
                   [
-                    ['Ark ASP', customEndpoints.arkAsp],
-                    ['Liquid Electrum', customEndpoints.liquidElectrum],
-                    ['Blossom Media', customEndpoints.blossomServer],
-                    ['NWC Remote LN', customEndpoints.nwcStatus],
+                    ['Ark ASP', customEndpoints.arkAsp, 'ark'],
+                    ['Liquid Electrum', customEndpoints.liquidElectrum, 'liquid'],
+                    ['Blossom Media', customEndpoints.blossomServer, null],
+                    ['NWC Remote LN', customEndpoints.nwcStatus, 'lightning'],
                   ] as const
-                ).map(([label, val]) => (
-                  <View key={label} style={{ gap: 2, paddingVertical: 2 }}>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilySans,
-                        fontSize: 11,
-                        fontWeight: '700',
-                        color: theme.colors.textSecondary,
-                      }}
-                    >
-                      {label}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        color: theme.colors.accent,
-                      }}
-                    >
-                      {val}
-                    </Text>
-                  </View>
-                ))}
+                )
+                  .filter(([, , wallet]) => wallet === null || enabledProtocols.includes(wallet))
+                  .map(([label, val]) => (
+                    <View key={label} style={{ gap: 2, paddingVertical: 2 }}>
+                      <Text
+                        style={{
+                          fontFamily: theme.typography.fontFamilySans,
+                          fontSize: 11,
+                          fontWeight: '700',
+                          color: theme.colors.textSecondary,
+                        }}
+                      >
+                        {label}
+                      </Text>
+                      <Text
+                        style={{
+                          fontFamily: theme.typography.fontFamilyMono,
+                          fontSize: 12,
+                          color: theme.colors.accent,
+                        }}
+                      >
+                        {val}
+                      </Text>
+                    </View>
+                  ))}
               </View>
             ) : null}
           </Card>

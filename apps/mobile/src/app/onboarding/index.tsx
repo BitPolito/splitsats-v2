@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useWalletSelection } from '@splitsats/app-state';
 import { BitPolitoBullIcon, Button, useTheme } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
 
@@ -23,14 +24,27 @@ const HIGHLIGHTS = [
 export default function OnboardingWelcomeScreen() {
   const router = useRouter();
   const { theme } = useTheme();
+  const { hasAvailableWallets, onboardingComplete, completeWalletOnboarding } =
+    useWalletSelection();
+
+  useEffect(() => {
+    if (onboardingComplete) router.replace('/(tabs)');
+  }, [onboardingComplete, router]);
 
   return (
     <OnboardingFrame
       step={0}
-      totalSteps={2}
+      totalSteps={hasAvailableWallets ? 2 : 1}
       centered
       footer={
-        <Button label="Get Started" fullWidth onPress={() => router.push('/onboarding/wallets')} />
+        <Button
+          label="Get Started"
+          fullWidth
+          onPress={() =>
+            // Nothing to pick in a build with no ready wallets: skip the picker entirely.
+            hasAvailableWallets ? router.push('/onboarding/wallets') : completeWalletOnboarding([])
+          }
+        />
       }
     >
       <View style={{ alignItems: 'center', gap: 14 }}>

@@ -14,7 +14,7 @@ import {
   useTheme,
 } from '@splitsats/ui';
 
-/** Self-Custodial Send / Paste Invoice / Scan QR Modal Screen across all 5 protocols. */
+/** Self-Custodial Send / Paste Invoice / Scan QR Modal Screen across the user's enabled wallets. */
 export default function WalletSendScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -52,7 +52,11 @@ export default function WalletSendScreen() {
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <StackScreenHeader
           title="Send / Scan"
-          subtitle="Detects BOLT11, Ark, Spark, Liquid & RGB"
+          subtitle={
+            wallets.length > 0
+              ? `Pay from ${wallets.map((w) => w.title).join(', ')}`
+              : 'No wallets turned on'
+          }
           onBack={() => router.back()}
         />
 

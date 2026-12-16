@@ -60,3 +60,28 @@ export function sanitizeWalletPick(
   const available = new Set(availableProtocols);
   return Array.from(new Set(picked)).filter((p) => available.has(p));
 }
+
+/**
+ * Normalises a first-run pick and force-includes every available wallet that already holds funds
+ * (e.g. after a seed restore), so onboarding can never hide money.
+ */
+export function resolveOnboardingPick(
+  picked: readonly ProtocolId[],
+  wallets: readonly WalletProtocolItem[],
+  availableProtocols: readonly ProtocolId[]
+): ProtocolId[] {
+  const funded = wallets.filter((w) => walletHoldsFunds(w)).map((w) => w.protocol);
+  return sanitizeWalletPick([...picked, ...funded], availableProtocols);
+}
+
+/**
+ * Wallets that are switched off (or unavailable) but still hold funds — e.g. a payment that arrived
+ * at an old address after the wallet was disabled. The UI must surface these, never hide them.
+ */
+export function findHiddenFundedWallets(
+  wallets: readonly WalletProtocolItem[],
+  selection: WalletSelectionState
+): WalletProtocolItem[] {
+  const enabled = new Set(resolveEnabledProtocols(selection));
+  return wallets.filter((w) => !enabled.has(w.protocol) && walletHoldsFunds(w));
+}

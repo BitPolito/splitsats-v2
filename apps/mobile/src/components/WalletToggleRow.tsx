@@ -28,7 +28,9 @@ export function WalletToggleRow({
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: enabled }}
+      aria-checked={enabled}
       accessibilityLabel={`${title} wallet`}
+      {...(note ? { accessibilityHint: note } : {})}
       onPress={onPress}
       style={{
         minHeight: 56,
