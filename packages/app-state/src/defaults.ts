@@ -96,6 +96,11 @@ export function createEmptyAppSnapshot(): AppStateSnapshot {
         exitSummary: 'Client-side validated Bitcoin UTXO state via encrypted Nostr + Blossom.',
       },
     ],
+    walletSelection: {
+      availableProtocols: [],
+      enabledProtocols: [],
+      onboardingComplete: false,
+    },
     incomingRgb: null,
     recoveryWords: null,
   };

@@ -3,9 +3,30 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usePreferences, useWalletBackup } from '@splitsats/app-state';
-import { Card, RootScreenHeader, ScreenTransition, useTheme } from '@splitsats/ui';
+import {
+  usePreferences,
+  useWalletBackup,
+  useWalletSelection,
+  type WalletDisableBlockReason,
+  type WalletProtocolItem,
+} from '@splitsats/app-state';
+import {
+  BottomSheet,
+  Button,
+  Card,
+  RootScreenHeader,
+  ScreenTransition,
+  useTheme,
+} from '@splitsats/ui';
 import { SyncStatusSheet } from '../../components/SyncStatusSheet.js';
+import { WalletToggleRow } from '../../components/WalletToggleRow.js';
+
+type WalletId = WalletProtocolItem['protocol'];
+
+const BLOCKED_NOTE: Record<Exclude<WalletDisableBlockReason, 'not-enabled'>, string> = {
+  'holds-funds': 'Holds funds · send them out to turn off',
+  'last-enabled': 'At least one wallet must stay on',
+};
 
 /** Settings Tab Screen — hot-swappable Theme Switcher, Protocol Mode, and Sovereignty Controls. */
 export default function SettingsTabScreen() {
@@ -15,6 +36,13 @@ export default function SettingsTabScreen() {
   const { theme, themes, setThemeId } = useTheme();
   const { preferences, sync, toggleProtocolMode } = usePreferences();
   const { seedBackedUp, customEndpoints } = useWalletBackup();
+  const { options: walletOptions, toggleWallet } = useWalletSelection();
+
+  const [blockedWallet, setBlockedWallet] = useState<{
+    protocol: WalletId;
+    title: string;
+    reason: Exclude<WalletDisableBlockReason, 'not-enabled'>;
+  } | null>(null);
 
   const [sovereigntyOpen, setSovereigntyOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -27,7 +55,11 @@ export default function SettingsTabScreen() {
         : 'Synced';
 
   return (
-    <ScreenTransition active={isFocused} variant="tab" style={{ backgroundColor: theme.colors.background }}>
+    <ScreenTransition
+      active={isFocused}
+      variant="tab"
+      style={{ backgroundColor: theme.colors.background }}
+    >
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <RootScreenHeader
           syncLabel={syncLabel}
@@ -169,6 +201,56 @@ export default function SettingsTabScreen() {
                 </Pressable>
               );
             })}
+          </Card>
+
+          <Text
+            style={{
+              fontFamily: theme.typography.fontFamilySans,
+              fontSize: 12,
+              fontWeight: '700',
+              textTransform: 'uppercase',
+              letterSpacing: 0.8,
+              color: theme.colors.textSecondary,
+            }}
+          >
+            Wallets
+          </Text>
+
+          <Card padded={false}>
+            {walletOptions.length === 0 ? (
+              <View style={{ padding: theme.spacing.md }}>
+                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                  No wallets are available in this build yet.
+                </Text>
+              </View>
+            ) : (
+              walletOptions.map(({ wallet, enabled, disableBlockedReason }, idx) => (
+                <WalletToggleRow
+                  key={wallet.protocol}
+                  protocol={wallet.protocol}
+                  title={wallet.title}
+                  subtitle={wallet.subtitle}
+                  enabled={enabled}
+                  {...(enabled && disableBlockedReason
+                    ? { note: BLOCKED_NOTE[disableBlockedReason] }
+                    : {})}
+                  showDivider={idx > 0}
+                  onPress={() => {
+                    const result = toggleWallet(wallet.protocol);
+                    if (
+                      !result.ok &&
+                      (result.reason === 'holds-funds' || result.reason === 'last-enabled')
+                    ) {
+                      setBlockedWallet({
+                        protocol: wallet.protocol,
+                        title: wallet.title,
+                        reason: result.reason,
+                      });
+                    }
+                  }}
+                />
+              ))
+            )}
           </Card>
 
           <Card padded={false}>
@@ -319,6 +401,39 @@ export default function SettingsTabScreen() {
             ) : null}
           </Card>
         </ScrollView>
+
+        <BottomSheet
+          visible={blockedWallet !== null}
+          title={blockedWallet ? `Can't turn off ${blockedWallet.title}` : ''}
+          onClose={() => setBlockedWallet(null)}
+        >
+          {blockedWallet ? (
+            <>
+              <Text style={{ fontSize: 13, lineHeight: 19, color: theme.colors.textSecondary }}>
+                {blockedWallet.reason === 'holds-funds'
+                  ? `Your ${blockedWallet.title} wallet still holds funds (including any pending amount). Send everything out to another wallet first, then you can turn it off.`
+                  : 'At least one wallet has to stay on. Turn on another wallet first.'}
+              </Text>
+              {blockedWallet.reason === 'holds-funds' ? (
+                <Button
+                  label="Send Funds Out"
+                  fullWidth
+                  onPress={() => {
+                    const from = blockedWallet.protocol;
+                    setBlockedWallet(null);
+                    router.push({ pathname: '/wallet/send', params: { from } });
+                  }}
+                />
+              ) : null}
+              <Button
+                label="Close"
+                variant="secondary"
+                fullWidth
+                onPress={() => setBlockedWallet(null)}
+              />
+            </>
+          ) : null}
+        </BottomSheet>
 
         <SyncStatusSheet
           visible={syncOpen}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatAssetAmount, useBalances } from '@splitsats/app-state';
 import {
@@ -20,10 +20,12 @@ export default function WalletSendScreen() {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const { wallets } = useBalances();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const initialSource = wallets.find((w) => w.protocol === from)?.protocol ?? 'spark';
 
   const [destination, setDestination] = useState('');
   const [amountInput, setAmountInput] = useState('');
-  const [sourceProtocol, setSourceProtocol] = useState<UiProtocolId>('spark');
+  const [sourceProtocol, setSourceProtocol] = useState<UiProtocolId>(initialSource);
   const [sent, setSent] = useState(false);
 
   const selectedWallet = wallets.find((w) => w.protocol === sourceProtocol) ?? wallets[0];

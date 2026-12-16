@@ -144,6 +144,22 @@ export interface NewGroupInput {
   memberNames: readonly string[];
 }
 
+/** Which embedded wallets the app offers and which ones the user has switched on. */
+export interface WalletSelectionState {
+  /** Wallets whose package reports itself as implemented (`ready`), resolved by the app's composition root. */
+  availableProtocols: readonly ProtocolId[];
+  /** Wallets the user chose to show. Always a subset of `availableProtocols` when read through hooks. */
+  enabledProtocols: readonly ProtocolId[];
+  /** True once the user has finished the first-run wallet picker. */
+  onboardingComplete: boolean;
+}
+
+/** Why a wallet's toggle cannot be switched off right now. */
+export type WalletDisableBlockReason = 'not-enabled' | 'last-enabled' | 'holds-funds';
+
+export type WalletToggleResult =
+  { ok: true } | { ok: false; reason: WalletDisableBlockReason | 'not-available' };
+
 export interface AppStateSnapshot {
   preferences: UserPreferences;
   sync: SyncDiagnostics;
@@ -151,6 +167,7 @@ export interface AppStateSnapshot {
   expenses: readonly GroupExpenseItem[];
   debts: readonly GroupDebtItem[];
   wallets: readonly WalletProtocolItem[];
+  walletSelection: WalletSelectionState;
   incomingRgb: IncomingRgbTransfer | null;
   recoveryWords: readonly string[] | null;
 }

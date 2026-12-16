@@ -17,6 +17,7 @@ import {
   BottomSheet,
   Button,
   Card,
+  EmptyState,
   HealthBanner,
   ProtocolBadge,
   ProtocolRow,
@@ -49,7 +50,11 @@ export default function WalletTabScreen() {
   const hasFunds = totals.totalBtcSats > 0n || totals.totalUsdtMinor > 0n;
 
   return (
-    <ScreenTransition active={isFocused} variant="tab" style={{ backgroundColor: theme.colors.background }}>
+    <ScreenTransition
+      active={isFocused}
+      variant="tab"
+      style={{ backgroundColor: theme.colors.background }}
+    >
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <RootScreenHeader
           syncLabel={syncLabel}
@@ -138,30 +143,41 @@ export default function WalletTabScreen() {
             </Pressable>
           </View>
 
-          <Card padded={false}>
-            {wallets.map((w, idx) => {
-              const secondary =
-                w.secondaryAsset && w.secondaryConfirmed !== undefined && w.secondaryConfirmed > 0n
-                  ? `+ ${formatAssetAmount(w.secondaryAsset, w.secondaryConfirmed)}`
-                  : w.primaryPending > 0n
-                    ? `+ ${formatAssetAmount(w.primaryAsset, w.primaryPending)} pending`
-                    : undefined;
+          {wallets.length === 0 ? (
+            <EmptyState
+              title="No wallets enabled"
+              subtitle="Turn on the wallets you want to use from Settings."
+              actionLabel="Manage Wallets"
+              onPressAction={() => router.push('/(tabs)/settings')}
+            />
+          ) : (
+            <Card padded={false}>
+              {wallets.map((w, idx) => {
+                const secondary =
+                  w.secondaryAsset &&
+                  w.secondaryConfirmed !== undefined &&
+                  w.secondaryConfirmed > 0n
+                    ? `+ ${formatAssetAmount(w.secondaryAsset, w.secondaryConfirmed)}`
+                    : w.primaryPending > 0n
+                      ? `+ ${formatAssetAmount(w.primaryAsset, w.primaryPending)} pending`
+                      : undefined;
 
-              return (
-                <ProtocolRow
-                  key={w.protocol}
-                  protocol={w.protocol}
-                  title={w.title}
-                  subtitle={w.subtitle}
-                  primaryBalance={formatAssetAmount(w.primaryAsset, w.primaryConfirmed)}
-                  statusLabel={w.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
-                  {...(secondary ? { secondaryBalance: secondary } : {})}
-                  showDivider={idx > 0}
-                  onPress={() => setSelectedWallet(w)}
-                />
-              );
-            })}
-          </Card>
+                return (
+                  <ProtocolRow
+                    key={w.protocol}
+                    protocol={w.protocol}
+                    title={w.title}
+                    subtitle={w.subtitle}
+                    primaryBalance={formatAssetAmount(w.primaryAsset, w.primaryConfirmed)}
+                    statusLabel={w.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
+                    {...(secondary ? { secondaryBalance: secondary } : {})}
+                    showDivider={idx > 0}
+                    onPress={() => setSelectedWallet(w)}
+                  />
+                );
+              })}
+            </Card>
+          )}
         </ScrollView>
 
         <BottomSheet
@@ -192,7 +208,10 @@ export default function WalletTabScreen() {
                         color: theme.colors.textPrimary,
                       }}
                     >
-                      {formatAssetAmount(selectedWallet.primaryAsset, selectedWallet.primaryConfirmed)}
+                      {formatAssetAmount(
+                        selectedWallet.primaryAsset,
+                        selectedWallet.primaryConfirmed
+                      )}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -204,7 +223,10 @@ export default function WalletTabScreen() {
                         color: theme.colors.textPrimary,
                       }}
                     >
-                      {formatAssetAmount(selectedWallet.primaryAsset, selectedWallet.primaryPending)}
+                      {formatAssetAmount(
+                        selectedWallet.primaryAsset,
+                        selectedWallet.primaryPending
+                      )}
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -219,7 +241,10 @@ export default function WalletTabScreen() {
                         color: theme.colors.success,
                       }}
                     >
-                      {formatAssetAmount(selectedWallet.primaryAsset, selectedWallet.primarySpendable)}
+                      {formatAssetAmount(
+                        selectedWallet.primaryAsset,
+                        selectedWallet.primarySpendable
+                      )}
                     </Text>
                   </View>
                   <View
@@ -232,7 +257,9 @@ export default function WalletTabScreen() {
                       borderTopColor: theme.colors.border,
                     }}
                   >
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>Endpoint</Text>
+                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                      Endpoint
+                    </Text>
                     <Text
                       numberOfLines={1}
                       style={{

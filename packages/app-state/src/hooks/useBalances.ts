@@ -1,15 +1,21 @@
 import { useMemo } from 'react';
 import { useSplitSatsStore } from '../context.js';
+import { filterEnabledWallets } from '../wallet-selection.js';
 
-/** Aggregated self-custodial balances across all 5 embedded protocols (exact bigint reconciliation). */
+/** Aggregated self-custodial balances across the user's enabled wallets (exact bigint reconciliation). */
 export function useBalances() {
   const { snapshot } = useSplitSatsStore();
+
+  const wallets = useMemo(
+    () => filterEnabledWallets(snapshot.wallets, snapshot.walletSelection),
+    [snapshot.wallets, snapshot.walletSelection]
+  );
 
   const totals = useMemo(() => {
     let totalBtcSats = 0n;
     let totalUsdtMinor = 0n;
 
-    for (const w of snapshot.wallets) {
+    for (const w of wallets) {
       if (w.primaryAsset === 'BTC' || w.primaryAsset === 'L-BTC') {
         totalBtcSats += w.primaryConfirmed;
       } else {
@@ -21,10 +27,10 @@ export function useBalances() {
     }
 
     return { totalBtcSats, totalUsdtMinor };
-  }, [snapshot.wallets]);
+  }, [wallets]);
 
   return {
-    wallets: snapshot.wallets,
+    wallets,
     totals,
   };
 }
