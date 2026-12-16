@@ -1,9 +1,15 @@
-/**
- * @splitsats/app-state/hooks — useWalletBackup (Dev 1)
- *
- * What should sit here:
- * - Exposes seed backup verification flow, unilateral EmergencyExitPlan[] across all 5 protocols,
- *   and user overrides for Nostr relays, Ark ASP URLs, and Electrum/Esplora servers
- */
+import { useSplitSatsStore } from '../context.js';
 
-export {};
+/** Seed backup state, recovery words (null until Keyring provides them), Ark VTXO renewal, and endpoints. */
+export function useWalletBackup() {
+  const { snapshot, markSeedBackedUp, renewArkVtxo } = useSplitSatsStore();
+  return {
+    seedBackedUp: snapshot.preferences.seedBackedUp,
+    recoveryWords: snapshot.recoveryWords,
+    vtxoNeedsRefresh: snapshot.preferences.vtxoNeedsRefresh,
+    vtxoRefreshDaysLeft: snapshot.preferences.vtxoRefreshDaysLeft,
+    customEndpoints: snapshot.preferences.customEndpoints,
+    markSeedBackedUp,
+    renewArkVtxo,
+  };
+}
