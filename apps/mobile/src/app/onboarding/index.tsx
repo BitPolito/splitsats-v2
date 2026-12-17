@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useWalletSelection } from '@splitsats/app-state';
-import { BitPolitoBullIcon, Button, Text, useTheme } from '@splitsats/ui';
+import { useRecoveryPhrase, useWalletSelection } from '@splitsats/app-state';
+import { BitPolitoBullIcon, Button, HealthBanner, Text, useTheme } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
+import { onboardingStepCount } from '../../components/onboarding-steps.js';
 
 const HIGHLIGHTS = [
   {
@@ -20,12 +21,17 @@ const HIGHLIGHTS = [
   },
 ] as const;
 
-/** First-run welcome — brand mark, value proposition, and a single pinned call to action. */
+/**
+ * First-run welcome: brand mark and value proposition. On a first run it offers to create a new
+ * recovery phrase or restore one; when the phrase is already on this device it goes on to the
+ * wallet picker.
+ */
 export default function OnboardingWelcomeScreen() {
   const router = useRouter();
   const { theme } = useTheme();
   const { hasAvailableWallets, onboardingComplete, completeWalletOnboarding } =
     useWalletSelection();
+  const phrase = useRecoveryPhrase();
 
   useEffect(() => {
     if (onboardingComplete) router.replace('/(tabs)');
@@ -34,17 +40,44 @@ export default function OnboardingWelcomeScreen() {
   return (
     <OnboardingFrame
       step={0}
-      totalSteps={hasAvailableWallets ? 2 : 1}
+      totalSteps={onboardingStepCount(
+        phrase.status === 'ready' ? 'existing' : 'create',
+        hasAvailableWallets
+      )}
       centered
       footer={
-        <Button
-          label="Get Started"
-          fullWidth
-          onPress={() =>
-            // Nothing to pick in a build with no ready wallets: skip the picker entirely.
-            hasAvailableWallets ? router.push('/onboarding/wallets') : completeWalletOnboarding([])
-          }
-        />
+        phrase.status === 'ready' ? (
+          <Button
+            label="Get Started"
+            fullWidth
+            onPress={() =>
+              // Nothing to pick in a build with no ready wallets: skip the picker entirely.
+              hasAvailableWallets ? router.push('/onboarding/wallets') : completeWalletOnboarding([])
+            }
+          />
+        ) : phrase.status === 'none' ? (
+          <>
+            <Button
+              label="Create a New Wallet"
+              fullWidth
+              onPress={() => router.push('/onboarding/create')}
+            />
+            <Button
+              label="I Already Have a Recovery Phrase"
+              variant="ghost"
+              fullWidth
+              onPress={() => router.push('/onboarding/restore')}
+            />
+          </>
+        ) : phrase.status === 'loading' ? (
+          <Button label="Opening your wallet…" fullWidth disabled />
+        ) : (
+          <HealthBanner
+            tone="danger"
+            title="Couldn't open your recovery phrase"
+            subtitle={`${phrase.error ?? 'The secure storage on this device could not be read.'} Restart the app to try again.`}
+          />
+        )
       }
     >
       <View style={{ alignItems: 'center', gap: 14 }}>

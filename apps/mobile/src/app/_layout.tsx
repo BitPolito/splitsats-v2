@@ -23,7 +23,12 @@ function RootNavigator() {
           name="onboarding/index"
           options={{ animation: 'fade', gestureEnabled: false }}
         />
-        <Stack.Screen name="onboarding/wallets" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="onboarding/create" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="onboarding/restore" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen
+          name="onboarding/wallets"
+          options={{ animation: 'slide_from_right', gestureEnabled: false }}
+        />
         <Stack.Screen name="group/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="group/create"

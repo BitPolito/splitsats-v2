@@ -1,5 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ProtocolId } from '@splitsats/wallet-contract';
+import {
+  createMemorySeedPort,
+  createRecoveryPhraseKeyring,
+  type RecoveryPhraseKeyring,
+} from '@splitsats/core';
 import { createEmptyAppSnapshot } from './defaults.js';
 import type {
   AppStateSnapshot,
@@ -29,6 +34,16 @@ export interface SplitSatsStoreValue {
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
+  /** The single recovery phrase behind every wallet. */
+  recoveryPhrase: RecoveryPhraseActions;
+}
+
+export interface RecoveryPhraseActions {
+  /** A new 12-word phrase, not saved. */
+  generate: () => string[];
+  isValid: (words: readonly string[]) => boolean;
+  /** Saves the phrase to the vault; a saved phrase counts as backed up (verified or restored). */
+  save: (words: readonly string[]) => Promise<void>;
 }
 
 const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
@@ -41,6 +56,11 @@ export interface SplitSatsStateProviderProps {
    * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
    */
   availableProtocols?: readonly ProtocolId[];
+  /**
+   * The app's recovery phrase vault, built by the composition root on top of the platform
+   * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
+   */
+  keyring?: RecoveryPhraseKeyring;
   children: React.ReactNode;
 }
 
@@ -51,8 +71,11 @@ export interface SplitSatsStateProviderProps {
 export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
+  keyring: keyringProp,
   children,
 }: SplitSatsStateProviderProps) {
+  const [fallbackKeyring] = useState(() => createRecoveryPhraseKeyring(createMemorySeedPort()));
+  const keyring = keyringProp ?? fallbackKeyring;
   const [snapshot, setSnapshot] = useState<AppStateSnapshot>(() => {
     const base = initialSnapshot ?? createEmptyAppSnapshot();
     return availableProtocols
@@ -255,6 +278,55 @@ export function SplitSatsStateProvider({
     [snapshot.walletSelection, snapshot.wallets]
   );
 
+  // A fixture snapshot that already settles the phrase (UI previews) skips the vault read.
+  const [loadsPhrase] = useState(() => snapshot.recoveryPhrase.status === 'loading');
+  useEffect(() => {
+    if (!loadsPhrase) return;
+    let cancelled = false;
+    keyring.load().then(
+      (words) => {
+        if (cancelled) return;
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryWords: words,
+          recoveryPhrase: { status: words ? 'ready' : 'none', error: null },
+          preferences: { ...prev.preferences, seedBackedUp: words !== null },
+        }));
+      },
+      (e: unknown) => {
+        if (cancelled) return;
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryPhrase: {
+            status: 'error',
+            error: e instanceof Error ? e.message : 'Could not read the recovery phrase',
+          },
+        }));
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [keyring, loadsPhrase]);
+
+  const recoveryPhrase = useMemo<RecoveryPhraseActions>(
+    () => ({
+      generate: () => keyring.generate(),
+      isValid: (words) => keyring.isValid(words),
+      save: async (words) => {
+        await keyring.save(words);
+        const saved = keyring.words();
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryWords: saved,
+          recoveryPhrase: { status: 'ready', error: null },
+          preferences: { ...prev.preferences, seedBackedUp: true },
+        }));
+      },
+    }),
+    [keyring]
+  );
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -269,6 +341,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      recoveryPhrase,
     }),
     [
       snapshot,
@@ -283,6 +356,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      recoveryPhrase,
     ]
   );
 

@@ -169,5 +169,18 @@ export interface AppStateSnapshot {
   wallets: readonly WalletProtocolItem[];
   walletSelection: WalletSelectionState;
   incomingRgb: IncomingRgbTransfer | null;
+  /** The app's single recovery phrase, once loaded from the vault or saved in onboarding. */
   recoveryWords: readonly string[] | null;
+  recoveryPhrase: RecoveryPhraseState;
+}
+
+/**
+ * `loading` while the vault is read at launch, `none` on a first run, `ready` once a phrase is
+ * saved, `error` when the vault could not be read.
+ */
+export type RecoveryPhraseStatus = 'loading' | 'none' | 'ready' | 'error';
+
+export interface RecoveryPhraseState {
+  status: RecoveryPhraseStatus;
+  error: string | null;
 }
