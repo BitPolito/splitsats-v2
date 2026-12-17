@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBalances } from '@splitsats/app-state';
@@ -10,6 +10,7 @@ import {
   PixelQrGraphic,
   ScreenTransition,
   StackScreenHeader,
+  Text,
   type UiProtocolId,
   useTheme,
 } from '@splitsats/ui';
@@ -92,9 +93,8 @@ export default function ReceiveQrScreen() {
                   }}
                 >
                   <Text
+                    variant="captionStrong"
                     style={{
-                      fontSize: 12,
-                      fontWeight: '700',
                       color: active ? theme.colors.accentContrast : theme.colors.textSecondary,
                     }}
                   >
@@ -129,9 +129,8 @@ export default function ReceiveQrScreen() {
                         }}
                       >
                         <Text
+                          variant="captionStrong"
                           style={{
-                            fontSize: 12,
-                            fontWeight: '700',
                             textTransform: 'capitalize',
                             color: active ? theme.colors.accent : theme.colors.textSecondary,
                           }}
@@ -171,15 +170,7 @@ export default function ReceiveQrScreen() {
                         backgroundColor: theme.colors.surfaceMuted,
                       }}
                     >
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          fontFamily: theme.typography.fontFamilyMono,
-                          fontSize: 12,
-                          color: theme.colors.textSecondary,
-                          textAlign: 'center',
-                        }}
-                      >
+                      <Text variant="code" tone="secondary" align={'center'} numberOfLines={1}>
                         {receiveAddress}
                       </Text>
                     </View>

@@ -1,4 +1,5 @@
 import type { ThemeContract } from '../../theme-contract/index.js';
+import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography.js';
 
 /**
  * PoliTo Dot-Matrix Luxury (Default Light Theme)
@@ -59,9 +60,10 @@ export const politoDotMatrixLightTheme: ThemeContract = {
   borders: { cardWidth: 1, activeWidth: 2 },
   spacing: { xs: 4, sm: 8, md: 16, lg: 20, xl: 28 },
   typography: {
-    fontFamilySans: 'System',
-    fontFamilyDisplay: 'System',
-    fontFamilyMono: 'Menlo',
+    fontFamilySans: FONT_STACKS.sans,
+    fontFamilyDisplay: FONT_STACKS.sans,
+    fontFamilyMono: FONT_STACKS.mono,
+    scale: DEFAULT_TYPE_SCALE,
   },
   shadows: {
     card: { color: '#0F172A', offsetX: 0, offsetY: 4, opacity: 0.05, radius: 14, elevation: 2 },

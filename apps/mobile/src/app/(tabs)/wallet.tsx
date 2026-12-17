@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,6 +25,7 @@ import {
   ProtocolRow,
   RootScreenHeader,
   ScreenTransition,
+  Text,
   useTheme,
 } from '@splitsats/ui';
 import { SyncStatusSheet } from '../../components/SyncStatusSheet.js';
@@ -145,16 +146,7 @@ export default function WalletTabScreen() {
                 paddingTop: 2,
               }}
             >
-              <Text
-                style={{
-                  fontFamily: theme.typography.fontFamilySans,
-                  fontSize: 12,
-                  fontWeight: '700',
-                  textTransform: 'uppercase',
-                  letterSpacing: 0.8,
-                  color: theme.colors.textSecondary,
-                }}
-              >
+              <Text variant="label" tone="secondary">
                 Your Wallets ({wallets.length})
               </Text>
               <Pressable
@@ -162,14 +154,7 @@ export default function WalletTabScreen() {
                 onPress={() => router.push('/(tabs)/settings')}
                 style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}
               >
-                <Text
-                  style={{
-                    fontFamily: theme.typography.fontFamilySans,
-                    fontSize: 12,
-                    fontWeight: '700',
-                    color: theme.colors.accent,
-                  }}
-                >
+                <Text variant="captionStrong" tone="accent">
                   Manage ›
                 </Text>
               </Pressable>
@@ -237,7 +222,7 @@ export default function WalletTabScreen() {
             <>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <ProtocolBadge protocol={selectedWallet.protocol} label={selectedWallet.title} />
-                <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.success }}>
+                <Text variant="captionStrong" tone="success">
                   {selectedWallet.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
                 </Text>
               </View>
@@ -245,17 +230,10 @@ export default function WalletTabScreen() {
               <Card muted>
                 <View style={{ gap: 8 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                    <Text variant="caption" tone="secondary">
                       Confirmed
                     </Text>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        fontWeight: '700',
-                        color: theme.colors.textPrimary,
-                      }}
-                    >
+                    <Text variant="amount">
                       {formatAssetAmount(
                         selectedWallet.primaryAsset,
                         selectedWallet.primaryConfirmed
@@ -263,14 +241,10 @@ export default function WalletTabScreen() {
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>Pending</Text>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        color: theme.colors.textPrimary,
-                      }}
-                    >
+                    <Text variant="caption" tone="secondary">
+                      Pending
+                    </Text>
+                    <Text variant="amount">
                       {formatAssetAmount(
                         selectedWallet.primaryAsset,
                         selectedWallet.primaryPending
@@ -278,17 +252,10 @@ export default function WalletTabScreen() {
                     </Text>
                   </View>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                    <Text variant="caption" tone="secondary">
                       Spendable
                     </Text>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        fontWeight: '700',
-                        color: theme.colors.success,
-                      }}
-                    >
+                    <Text variant="amount" tone="success">
                       {formatAssetAmount(
                         selectedWallet.primaryAsset,
                         selectedWallet.primarySpendable
@@ -305,18 +272,15 @@ export default function WalletTabScreen() {
                       borderTopColor: theme.colors.border,
                     }}
                   >
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                    <Text variant="caption" tone="secondary">
                       Endpoint
                     </Text>
                     <Text
+                      variant="code"
+                      tone="accent"
+                      align={'right'}
                       numberOfLines={1}
-                      style={{
-                        flex: 1,
-                        textAlign: 'right',
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        color: theme.colors.accent,
-                      }}
+                      style={{ flex: 1 }}
                     >
                       {selectedWallet.endpointUrl}
                     </Text>
@@ -326,17 +290,8 @@ export default function WalletTabScreen() {
 
               <Card>
                 <View style={{ gap: 6 }}>
-                  <Text
-                    style={{
-                      fontFamily: theme.typography.fontFamilyDisplay,
-                      fontSize: 13,
-                      fontWeight: '700',
-                      color: theme.colors.textPrimary,
-                    }}
-                  >
-                    Recovery &amp; Unilateral Exit
-                  </Text>
-                  <Text style={{ fontSize: 12, color: theme.colors.textSecondary, lineHeight: 18 }}>
+                  <Text variant="bodyStrong">Recovery &amp; Unilateral Exit</Text>
+                  <Text variant="caption" tone="secondary">
                     {selectedWallet.exitSummary}
                   </Text>
                 </View>

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { ProtocolBadge, useTheme, type UiProtocolId } from '@splitsats/ui';
+import { Pressable, View } from 'react-native';
+import { ProtocolBadge, Text, type UiProtocolId, useTheme } from '@splitsats/ui';
 
 export interface WalletToggleRowProps {
   protocol: UiProtocolId;
@@ -48,9 +48,11 @@ export function WalletToggleRow({
         <View style={{ alignSelf: 'flex-start' }}>
           <ProtocolBadge protocol={protocol} label={title} />
         </View>
-        <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>{subtitle}</Text>
+        <Text variant="caption" tone="secondary">
+          {subtitle}
+        </Text>
         {note ? (
-          <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.warning }}>
+          <Text variant="captionStrong" tone="warning">
             {note}
           </Text>
         ) : null}
@@ -64,12 +66,8 @@ export function WalletToggleRow({
         }}
       >
         <Text
-          style={{
-            fontFamily: theme.typography.fontFamilyMono,
-            fontSize: 12,
-            fontWeight: '700',
-            color: enabled ? theme.colors.accentContrast : theme.colors.textSecondary,
-          }}
+          variant="label"
+          style={{ color: enabled ? theme.colors.accentContrast : theme.colors.textSecondary }}
         >
           {enabled ? 'ON' : 'OFF'}
         </Text>

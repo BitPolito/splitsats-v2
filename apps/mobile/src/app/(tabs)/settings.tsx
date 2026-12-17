@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +16,7 @@ import {
   Card,
   RootScreenHeader,
   ScreenTransition,
+  Text,
   useTheme,
 } from '@splitsats/ui';
 import { SyncStatusSheet } from '../../components/SyncStatusSheet.js';
@@ -88,60 +89,27 @@ export default function SettingsTabScreen() {
                   justifyContent: 'center',
                 }}
               >
-                <Text
-                  style={{
-                    fontFamily: theme.typography.fontFamilyMono,
-                    fontSize: 14,
-                    fontWeight: '700',
-                    color: theme.colors.accentContrast,
-                  }}
-                >
+                <Text variant="bodyStrong" tone="accentContrast">
                   {preferences.initials}
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
-                <Text
-                  style={{
-                    fontFamily: theme.typography.fontFamilyDisplay,
-                    fontSize: 15,
-                    fontWeight: '700',
-                    color: theme.colors.textPrimary,
-                  }}
-                >
-                  {preferences.displayName}
-                </Text>
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    fontFamily: theme.typography.fontFamilyMono,
-                    fontSize: 12,
-                    color: theme.colors.textSecondary,
-                    marginTop: 2,
-                  }}
-                >
+                <Text variant="heading">{preferences.displayName}</Text>
+                <Text variant="code" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
                   {preferences.npubShort}
                 </Text>
               </View>
             </View>
           </Card>
 
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilySans,
-              fontSize: 12,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: 0.8,
-              color: theme.colors.textSecondary,
-            }}
-          >
+          <Text variant="label" tone="secondary">
             Wallets
           </Text>
 
           <Card padded={false}>
             {walletOptions.length === 0 ? (
               <View style={{ padding: theme.spacing.md }}>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                <Text variant="caption" tone="secondary">
                   Wallets are coming soon. None are ready in this build yet.
                 </Text>
               </View>
@@ -175,16 +143,7 @@ export default function SettingsTabScreen() {
             )}
           </Card>
 
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilySans,
-              fontSize: 12,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: 0.8,
-              color: theme.colors.textSecondary,
-            }}
-          >
+          <Text variant="label" tone="secondary">
             Appearance &amp; Themes
           </Text>
 
@@ -219,19 +178,12 @@ export default function SettingsTabScreen() {
                       }}
                     />
                     <View style={{ flex: 1 }}>
+                      <Text variant="bodyStrong">{candidate.name}</Text>
                       <Text
-                        style={{
-                          fontFamily: theme.typography.fontFamilyDisplay,
-                          fontSize: 14,
-                          fontWeight: '700',
-                          color: theme.colors.textPrimary,
-                        }}
-                      >
-                        {candidate.name}
-                      </Text>
-                      <Text
+                        variant="caption"
+                        tone="secondary"
                         numberOfLines={2}
-                        style={{ fontSize: 12, color: theme.colors.textSecondary, marginTop: 2 }}
+                        style={{ marginTop: 2 }}
                       >
                         {candidate.description}
                       </Text>
@@ -239,12 +191,8 @@ export default function SettingsTabScreen() {
                   </View>
 
                   <Text
-                    style={{
-                      fontFamily: theme.typography.fontFamilyMono,
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: active ? theme.colors.accent : theme.colors.textSecondary,
-                    }}
+                    variant="label"
+                    style={{ color: active ? theme.colors.accent : theme.colors.textSecondary }}
                   >
                     {active ? 'ACTIVE ✓' : 'USE'}
                   </Text>
@@ -266,10 +214,8 @@ export default function SettingsTabScreen() {
               }}
             >
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                  Protocol Mode
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                <Text variant="bodyStrong">Protocol Mode</Text>
+                <Text variant="caption" tone="secondary">
                   Auto-expand BOLT11, HTLC &amp; Nostr details
                 </Text>
               </View>
@@ -284,10 +230,8 @@ export default function SettingsTabScreen() {
                 }}
               >
                 <Text
+                  variant="label"
                   style={{
-                    fontFamily: theme.typography.fontFamilyMono,
-                    fontSize: 12,
-                    fontWeight: '700',
                     color: preferences.protocolMode
                       ? theme.colors.accentContrast
                       : theme.colors.textSecondary,
@@ -312,19 +256,14 @@ export default function SettingsTabScreen() {
               }}
             >
               <View>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                  Recovery Phrase
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                <Text variant="bodyStrong">Recovery Phrase</Text>
+                <Text variant="caption" tone="secondary">
                   {seedBackedUp ? 'Verified ✓' : 'Not backed up yet'}
                 </Text>
               </View>
               <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: '700',
-                  color: seedBackedUp ? theme.colors.success : theme.colors.warning,
-                }}
+                variant="captionStrong"
+                style={{ color: seedBackedUp ? theme.colors.success : theme.colors.warning }}
               >
                 {seedBackedUp ? 'View ›' : 'Back Up ›'}
               </Text>
@@ -344,14 +283,12 @@ export default function SettingsTabScreen() {
               }}
             >
               <View>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                  Sovereignty &amp; Custom Servers
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                <Text variant="bodyStrong">Sovereignty &amp; Custom Servers</Text>
+                <Text variant="caption" tone="secondary">
                   Nostr relays and wallet servers
                 </Text>
               </View>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textSecondary }}>
+              <Text variant="bodyStrong" tone="secondary">
                 {sovereigntyOpen ? '▴' : '▾'}
               </Text>
             </Pressable>
@@ -378,23 +315,10 @@ export default function SettingsTabScreen() {
                   .filter(([, , wallet]) => wallet === null || enabledProtocols.includes(wallet))
                   .map(([label, val]) => (
                     <View key={label} style={{ gap: 2, paddingVertical: 2 }}>
-                      <Text
-                        style={{
-                          fontFamily: theme.typography.fontFamilySans,
-                          fontSize: 11,
-                          fontWeight: '700',
-                          color: theme.colors.textSecondary,
-                        }}
-                      >
+                      <Text variant="label" tone="secondary">
                         {label}
                       </Text>
-                      <Text
-                        style={{
-                          fontFamily: theme.typography.fontFamilyMono,
-                          fontSize: 12,
-                          color: theme.colors.accent,
-                        }}
-                      >
+                      <Text variant="code" tone="accent">
                         {val}
                       </Text>
                     </View>
@@ -411,7 +335,7 @@ export default function SettingsTabScreen() {
         >
           {blockedWallet ? (
             <>
-              <Text style={{ fontSize: 13, lineHeight: 19, color: theme.colors.textSecondary }}>
+              <Text variant="bodySmall" tone="secondary">
                 {blockedWallet.reason === 'holds-funds'
                   ? `Your ${blockedWallet.title} wallet still holds funds (including any pending amount). Send everything out to another wallet first, then you can turn it off.`
                   : 'At least one wallet has to stay on. Turn on another wallet first.'}

@@ -6,6 +6,10 @@
  * Components consume ONLY these semantic tokens so new themes drop in without editing components.
  */
 
+import type { TypeScale } from './typography.js';
+
+export * from './typography.js';
+
 export type UiProtocolId = 'ark' | 'spark' | 'lightning' | 'liquid' | 'rgb';
 export type HeroPatternStyle = 'dots' | 'scanlines' | 'grid' | 'none';
 
@@ -89,6 +93,8 @@ export interface ThemeContract {
     fontFamilySans: string;
     fontFamilyDisplay: string;
     fontFamilyMono: string;
+    /** Size / weight / line-height per text variant; consumed by the <Text> primitive. */
+    scale: TypeScale;
   };
   shadows: {
     card: ThemeShadow;
