@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { ProtocolIcon } from '../icons/ProtocolIcons.js';
+import { Text } from '../primitives/Text.js';
 import { useTheme } from '../theme-contract/context.js';
 import type { UiProtocolId } from '../theme-contract/index.js';
 
@@ -62,25 +63,8 @@ export function ProtocolRow({
           <ProtocolIcon protocol={protocol} size={16} color={protoColors.fg} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilyDisplay,
-              fontSize: 14,
-              fontWeight: '700',
-              color: theme.colors.textPrimary,
-            }}
-          >
-            {title}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: theme.typography.fontFamilySans,
-              fontSize: 12,
-              color: theme.colors.textSecondary,
-              marginTop: 2,
-            }}
-          >
+          <Text variant="bodyStrong">{title}</Text>
+          <Text variant="caption" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
             {subtitle}
           </Text>
         </View>
@@ -88,42 +72,20 @@ export function ProtocolRow({
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ alignItems: 'flex-end' }}>
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilyMono,
-              fontSize: 13,
-              fontWeight: '700',
-              color: theme.colors.textPrimary,
-              fontVariant: ['tabular-nums'],
-            }}
-          >
+          <Text variant="amount" style={{ fontVariant: ['tabular-nums'] }}>
             {primaryBalance}
           </Text>
           {secondaryBalance ? (
-            <Text
-              style={{
-                fontFamily: theme.typography.fontFamilyMono,
-                fontSize: 12,
-                color: theme.colors.textSecondary,
-                marginTop: 2,
-              }}
-            >
+            <Text variant="caption" tone="secondary" style={{ marginTop: 2 }}>
               {secondaryBalance}
             </Text>
           ) : (
-            <Text
-              style={{
-                fontFamily: theme.typography.fontFamilySans,
-                fontSize: 12,
-                color: theme.colors.success,
-                marginTop: 2,
-              }}
-            >
+            <Text variant="caption" tone="success" style={{ marginTop: 2 }}>
               {statusLabel}
             </Text>
           )}
         </View>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: theme.colors.textSecondary }}>
+        <Text variant="heading" tone="secondary">
           ›
         </Text>
       </View>

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Pattern, Rect, Stop } from 'react-native-svg';
 import { BitPolitoBIcon, BitPolitoPictogram } from '../icons/BitPolitoLogos.js';
 import { Button } from '../primitives/Button.js';
+import { Text } from '../primitives/Text.js';
 import { shadowToStyle, useTheme } from '../theme-contract/context.js';
 
 export interface HeroAssetChip {
@@ -191,14 +192,7 @@ export function BalanceHeader({
             justifyContent: 'space-between',
           }}
         >
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilySans,
-              fontSize: 12,
-              fontWeight: '600',
-              color: theme.colors.heroTextMuted,
-            }}
-          >
+          <Text variant="captionStrong" tone="heroTextMuted">
             {eyebrow}
           </Text>
           {toggleLabel && onPressToggle ? (
@@ -215,12 +209,8 @@ export function BalanceHeader({
               }}
             >
               <Text
-                style={{
-                  fontFamily: theme.typography.fontFamilyMono,
-                  fontSize: 12,
-                  fontWeight: '600',
-                  color: isStealth ? theme.colors.accent : theme.colors.heroText,
-                }}
+                variant="captionStrong"
+                style={{ color: isStealth ? theme.colors.accent : theme.colors.heroText }}
               >
                 {toggleLabel}
               </Text>
@@ -230,25 +220,13 @@ export function BalanceHeader({
 
         <Pressable onPress={onPressToggle} disabled={!onPressToggle}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-            <Text
-              style={{
-                fontFamily: theme.typography.fontFamilyDisplay,
-                fontSize: 30,
-                fontWeight: '800',
-                color: theme.colors.heroText,
-                fontVariant: ['tabular-nums'],
-              }}
-            >
+            <Text variant="amountHero" tone="heroText" style={{ fontVariant: ['tabular-nums'] }}>
               {primaryValue}
             </Text>
             {primaryUnit ? (
               <Text
-                style={{
-                  fontFamily: theme.typography.fontFamilySans,
-                  fontSize: 15,
-                  fontWeight: '600',
-                  color: isStealth ? theme.colors.accent : theme.colors.heroTextMuted,
-                }}
+                variant="heading"
+                style={{ color: isStealth ? theme.colors.accent : theme.colors.heroTextMuted }}
               >
                 {primaryUnit}
               </Text>
@@ -256,14 +234,7 @@ export function BalanceHeader({
           </View>
 
           {subtitle ? (
-            <Text
-              style={{
-                fontFamily: theme.typography.fontFamilyMono,
-                fontSize: 12,
-                color: theme.colors.heroTextMuted,
-                marginTop: 6,
-              }}
-            >
+            <Text variant="caption" tone="heroTextMuted" style={{ marginTop: 6 }}>
               {subtitle}
             </Text>
           ) : null}
@@ -289,10 +260,8 @@ export function BalanceHeader({
                     }}
                   >
                     <Text
+                      variant="captionStrong"
                       style={{
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        fontWeight: '600',
                         color: isDanger
                           ? isStealth
                             ? theme.colors.danger

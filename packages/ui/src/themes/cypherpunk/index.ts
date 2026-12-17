@@ -1,4 +1,5 @@
 import type { ThemeContract } from '../../theme-contract/index.js';
+import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography.js';
 
 /**
  * Cypherpunk Terminal — Stealth Phosphor
@@ -59,9 +60,10 @@ export const cypherpunkTheme: ThemeContract = {
   borders: { cardWidth: 1, activeWidth: 2 },
   spacing: { xs: 4, sm: 8, md: 16, lg: 20, xl: 28 },
   typography: {
-    fontFamilySans: 'Menlo',
-    fontFamilyDisplay: 'Menlo',
-    fontFamilyMono: 'Menlo',
+    fontFamilySans: FONT_STACKS.mono,
+    fontFamilyDisplay: FONT_STACKS.mono,
+    fontFamilyMono: FONT_STACKS.mono,
+    scale: DEFAULT_TYPE_SCALE,
   },
   shadows: {
     card: { color: '#000000', offsetX: 0, offsetY: 2, opacity: 0.25, radius: 6, elevation: 1 },

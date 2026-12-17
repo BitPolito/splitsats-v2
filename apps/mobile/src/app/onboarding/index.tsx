@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useWalletSelection } from '@splitsats/app-state';
-import { BitPolitoBullIcon, Button, useTheme } from '@splitsats/ui';
+import { BitPolitoBullIcon, Button, Text, useTheme } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
 
 const HIGHLIGHTS = [
@@ -62,25 +62,10 @@ export default function OnboardingWelcomeScreen() {
         >
           <BitPolitoBullIcon size={56} color={theme.colors.brandMarkFg} />
         </View>
-        <Text
-          accessibilityRole="header"
-          style={{
-            fontFamily: theme.typography.fontFamilyDisplay,
-            fontSize: 28,
-            fontWeight: '700',
-            color: theme.colors.textPrimary,
-          }}
-        >
+        <Text variant="title" accessibilityRole="header">
           SplitSats
         </Text>
-        <Text
-          style={{
-            fontSize: 15,
-            lineHeight: 21,
-            textAlign: 'center',
-            color: theme.colors.textSecondary,
-          }}
-        >
+        <Text variant="body" tone="secondary" align={'center'}>
           Split expenses with friends and settle up in Bitcoin.
         </Text>
       </View>
@@ -98,10 +83,8 @@ export default function OnboardingWelcomeScreen() {
               }}
             />
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                {h.title}
-              </Text>
-              <Text style={{ fontSize: 13, lineHeight: 19, color: theme.colors.textSecondary }}>
+              <Text variant="bodyStrong">{h.title}</Text>
+              <Text variant="bodySmall" tone="secondary">
                 {h.body}
               </Text>
             </View>

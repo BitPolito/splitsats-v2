@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWalletBackup } from '@splitsats/app-state';
@@ -10,6 +10,7 @@ import {
   HealthBanner,
   ScreenTransition,
   StackScreenHeader,
+  Text,
   useTheme,
 } from '@splitsats/ui';
 
@@ -73,25 +74,10 @@ export default function SeedBackupScreen() {
                           gap: 6,
                         }}
                       >
-                        <Text
-                          style={{
-                            fontFamily: theme.typography.fontFamilyMono,
-                            fontSize: 11,
-                            color: theme.colors.textSecondary,
-                          }}
-                        >
+                        <Text variant="code" tone="secondary">
                           {idx + 1}.
                         </Text>
-                        <Text
-                          style={{
-                            fontFamily: theme.typography.fontFamilyMono,
-                            fontSize: 12,
-                            fontWeight: '700',
-                            color: theme.colors.textPrimary,
-                          }}
-                        >
-                          {revealed ? word : '•••••'}
-                        </Text>
+                        <Text variant="code">{revealed ? word : '•••••'}</Text>
                       </View>
                     ))}
                   </View>

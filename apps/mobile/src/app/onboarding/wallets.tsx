@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   formatAssetAmount,
   useWalletSelection,
   type WalletProtocolItem,
 } from '@splitsats/app-state';
-import { Button, Card, EmptyState, useTheme } from '@splitsats/ui';
+import { Button, Card, EmptyState, Text } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
 import { WalletToggleRow } from '../../components/WalletToggleRow.js';
 
@@ -20,7 +19,6 @@ function describeWallet(wallet: WalletProtocolItem): string {
 /** First-run wallet picker — lists implemented wallets and saves which ones the user wants. */
 export default function OnboardingWalletsScreen() {
   const router = useRouter();
-  const { theme } = useTheme();
   const { options, onboardingComplete, completeWalletOnboarding } = useWalletSelection();
 
   const [picked, setPicked] = useState<WalletId[]>(() => options.map((o) => o.wallet.protocol));
@@ -61,18 +59,10 @@ export default function OnboardingWalletsScreen() {
         </>
       }
     >
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontFamily: theme.typography.fontFamilyDisplay,
-          fontSize: 22,
-          fontWeight: '700',
-          color: theme.colors.textPrimary,
-        }}
-      >
+      <Text variant="title" accessibilityRole="header">
         Choose your wallets
       </Text>
-      <Text style={{ fontSize: 13, lineHeight: 19, color: theme.colors.textSecondary }}>
+      <Text variant="body" tone="secondary">
         All wallets share your single recovery phrase. Pick the ones you want to see in the app; you
         can change this any time in Settings.
       </Text>
