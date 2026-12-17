@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -68,6 +68,12 @@ export default function SparkReceiveScreen() {
     };
   }, [rail, depositAddress, error, ready, getDepositAddress]);
 
+  // Payments that arrive while this screen is open, so the user sees it without leaving.
+  const openedAt = useRef(Date.now()).current;
+  const arrived = (spark.overview?.transfers ?? []).find(
+    (t) => t.direction === 'incoming' && t.status === 'completed' && t.createdAt >= openedAt
+  );
+
   const amount = amountInput.trim() === '' ? null : parseSatsInput(amountInput);
   const amountError = amountInput.trim() !== '' && amount === null ? 'Enter a whole number of sats' : null;
 
@@ -126,6 +132,16 @@ export default function SparkReceiveScreen() {
               <Text variant="bodySmall" tone="secondary">
                 {HELP[rail]}
               </Text>
+
+              {arrived ? (
+                <HealthBanner
+                  tone="success"
+                  title={`Received ${formatSats(arrived.amountSats)}`}
+                  subtitle="It's in your Spark wallet."
+                  actionLabel="Done"
+                  onPressAction={() => router.back()}
+                />
+              ) : null}
 
               {error ? (
                 <HealthBanner
