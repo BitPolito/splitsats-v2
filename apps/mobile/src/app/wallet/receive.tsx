@@ -193,10 +193,19 @@ export default function ReceiveQrScreen() {
                   </>
                 ) : (
                   <View style={{ width: '100%' }}>
-                    <EmptyState
-                      title={`No ${activeProtocol === 'rgb' ? 'RGB20' : activeProtocol.toUpperCase()} address yet`}
-                      subtitle="Initialize your wallet seed and sync this protocol to generate a receive address."
-                    />
+                    {activeProtocol === 'rgb' ? (
+                      <EmptyState
+                        title="RGB uses one invoice per payment"
+                        subtitle="Create a fresh invoice from your RGB wallet."
+                        actionLabel="Open RGB Wallet"
+                        onPressAction={() => router.replace('/wallet/rgb/receive')}
+                      />
+                    ) : (
+                      <EmptyState
+                        title={`No ${activeProtocol.toUpperCase()} address yet`}
+                        subtitle="Initialize your wallet seed and sync this protocol to generate a receive address."
+                      />
+                    )}
                   </View>
                 )}
               </View>

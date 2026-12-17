@@ -208,7 +208,9 @@ export default function WalletTabScreen() {
                     statusLabel={w.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
                     {...(secondary ? { secondaryBalance: secondary } : {})}
                     showDivider={idx > 0}
-                    onPress={() => setSelectedWallet(w)}
+                    onPress={() =>
+                      w.protocol === 'rgb' ? router.push('/wallet/rgb') : setSelectedWallet(w)
+                    }
                   />
                 );
               })}
