@@ -3,6 +3,7 @@ export * from './formatting.js';
 export * from './defaults.js';
 export * from './wallet-selection.js';
 export * from './spark-wallet.js';
+export type { SparkRuntime, SparkRuntimeState, SparkWalletPhase } from './spark-runtime.js';
 export * from './context.js';
 export * from './hooks/useGroups.js';
 export * from './hooks/useGroupDebts.js';

@@ -14,7 +14,7 @@ import {
   sanitizeWalletPick,
 } from './wallet-selection.js';
 import { applySparkOverview, type SparkWalletController } from './spark-wallet.js';
-import { useSparkRuntime, type SparkRuntime } from './hooks/useSparkWallet.js';
+import { useSparkRuntime, type SparkRuntime } from './spark-runtime.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
