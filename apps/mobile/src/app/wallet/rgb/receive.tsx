@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Share, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -19,6 +19,7 @@ import {
   StackScreenHeader,
   useTheme,
 } from '@splitsats/ui';
+import { CopyShareActions } from '../../../components/CopyShareActions.js';
 import { Field, Segmented } from '../../../components/WalletFormParts.js';
 
 type Mode = 'asset' | 'btc';
@@ -43,7 +44,9 @@ export default function RgbReceiveScreen() {
   const parsedAmount = amountInput.trim() === '' ? null : parseRgbAmountInput(amountInput, precision);
   const amountError =
     amountInput.trim() !== '' && parsedAmount === null
-      ? `Use a number with up to ${precision} decimals`
+      ? precision > 0
+        ? 'Enter an amount like 5.50'
+        : 'Enter a whole number'
       : null;
 
   useEffect(() => {
@@ -125,7 +128,7 @@ export default function RgbReceiveScreen() {
                       value={amountInput}
                       onChangeText={setAmountInput}
                       keyboardType="decimal-pad"
-                      placeholder="Any amount"
+                      placeholder={precision > 0 ? '0.00' : '0'}
                       large
                       error={amountError}
                       hint="Leave empty to let the sender choose."
@@ -193,10 +196,9 @@ export default function RgbReceiveScreen() {
                         RGB transfers.
                       </Text>
                     )}
-                    <Button
-                      label={mode === 'btc' ? 'Share Address' : 'Share Invoice'}
-                      fullWidth
-                      onPress={() => void Share.share({ message: shareValue })}
+                    <CopyShareActions
+                      value={shareValue}
+                      copyLabel={mode === 'btc' ? 'Copy Address' : 'Copy Invoice'}
                     />
                     {mode === 'asset' ? (
                       <Button

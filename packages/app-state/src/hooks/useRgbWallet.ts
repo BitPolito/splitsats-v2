@@ -3,9 +3,13 @@ import { useSplitSatsStore } from '../context.js';
 import {
   findUsdtAsset,
   isOpenTransfer,
+  isOwnInvoice,
+  openInvoices,
+  sumOutgoingPending,
   type RgbDestinationPreview,
   type RgbInvoice,
   type RgbOverview,
+  type RgbSendEstimate,
   type RgbSendOutcome,
   type RgbWalletController,
 } from '../rgb-wallet.js';
@@ -30,6 +34,7 @@ export interface RgbRuntime extends RgbRuntimeState {
   createAssetInvoice: (params: { contractId: string | null; amount?: bigint }) => Promise<RgbInvoice>;
   getBtcAddress: () => Promise<string>;
   previewDestination: (destination: string) => Promise<RgbDestinationPreview>;
+  estimateSend: (params: { destination: string; amount?: bigint; contractId?: string }) => Promise<RgbSendEstimate>;
   send: (params: { destination: string; amount?: bigint; contractId?: string }) => Promise<RgbSendOutcome>;
   cancelTransfer: (transferId: string) => Promise<void>;
   requestTestFunds: (() => Promise<void>) | null;
@@ -171,6 +176,10 @@ export function useRgbRuntime(
     (destination: string) => require().previewDestination(destination),
     [require]
   );
+  const estimateSend = useCallback(
+    (params: { destination: string; amount?: bigint; contractId?: string }) => require().estimateSend(params),
+    [require]
+  );
   const send = useCallback(
     (params: { destination: string; amount?: bigint; contractId?: string }) =>
       withRefresh(() => require().send(params))(),
@@ -202,6 +211,7 @@ export function useRgbRuntime(
       createAssetInvoice,
       getBtcAddress,
       previewDestination,
+      estimateSend,
       send,
       cancelTransfer,
       requestTestFunds,
@@ -217,6 +227,7 @@ export function useRgbRuntime(
       createAssetInvoice,
       getBtcAddress,
       previewDestination,
+      estimateSend,
       send,
       cancelTransfer,
       requestTestFunds,
@@ -232,5 +243,9 @@ export function useRgbWallet() {
     () => (rgb.overview?.assets ?? []).filter((a) => a !== usdt),
     [rgb.overview, usdt]
   );
-  return { ...rgb, usdt, otherAssets };
+  const usdtSending = useMemo(() => sumOutgoingPending(rgb.overview, usdt?.contractId), [rgb.overview, usdt]);
+  const unpaidInvoices = useMemo(() => openInvoices(rgb.overview), [rgb.overview]);
+  const overview = rgb.overview;
+  const isOwn = useCallback((invoice: string) => isOwnInvoice(overview, invoice), [overview]);
+  return { ...rgb, usdt, usdtSending, otherAssets, unpaidInvoices, isOwnInvoice: isOwn };
 }

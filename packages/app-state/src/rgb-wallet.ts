@@ -84,6 +84,20 @@ export type RgbDestinationPreview =
   | { kind: 'btc-address'; address: string; amountSats: bigint | null }
   | { kind: 'unknown'; reason: string };
 
+export interface RgbSendEstimate {
+  kind: 'asset' | 'btc';
+  amount: bigint;
+  /** Estimated network fee in sats. */
+  feeSats: bigint;
+  /** Sats that go to the recipient's new output (some RGB invoices need it). */
+  witnessSats: bigint;
+  /** All BTC this send uses: amount (BTC sends) + fee + witness sats. */
+  btcRequired: bigint;
+  btcAvailable: bigint;
+  enoughBtc: boolean;
+  enoughAsset: boolean;
+}
+
 export interface RgbSendOutcome {
   kind: 'asset' | 'btc';
   txid: string;
@@ -98,8 +112,12 @@ export interface RgbWalletController {
   readonly endpoints: { indexer: string; proxy: string };
 
   hasWallet(): Promise<boolean>;
-  /** Creates a new wallet and returns its 12 recovery words for the user to write down. */
+  /**
+   * Creates the app's recovery phrase (and opens the wallet on it); returns the 12 words.
+   * Refuses when a phrase already exists, so it can never silently replace the app seed.
+   */
   createWallet(): Promise<readonly string[]>;
+  /** Opens the wallet from an existing phrase. Refuses when a phrase already exists. */
   restoreWallet(words: readonly string[]): Promise<void>;
   isValidRecoveryPhrase(words: readonly string[]): boolean;
   /** Recovery words of the open wallet (null when unavailable). */
@@ -110,6 +128,8 @@ export interface RgbWalletController {
   createAssetInvoice(params: { contractId: string | null; amount?: bigint }): Promise<RgbInvoice>;
   previewDestination(destination: string): Promise<RgbDestinationPreview>;
   prepareUtxos(): Promise<number>;
+  /** Fee and balance check for the review step; sends nothing. */
+  estimateSend(params: { destination: string; amount?: bigint; contractId?: string }): Promise<RgbSendEstimate>;
   send(params: { destination: string; amount?: bigint; contractId?: string }): Promise<RgbSendOutcome>;
   cancelTransfer(transferId: string): Promise<void>;
 
@@ -223,4 +243,24 @@ export function formatExpiry(ms: number | null, now: number = Date.now()): strin
 /** First/last characters of a long string: "rgb:2bFV…utxob:x9". */
 export function middleTruncate(value: string, head = 10, tail = 8): string {
   return value.length <= head + tail + 1 ? value : `${value.slice(0, head)}\u2026${value.slice(-tail)}`;
+}
+
+/** Sum of this asset's outgoing transfers that have not settled yet. */
+export function sumOutgoingPending(overview: RgbOverview | null, contractId: string | undefined): bigint {
+  if (!overview || !contractId) return 0n;
+  return overview.transfers
+    .filter((t) => t.direction === 'outgoing' && t.contractId === contractId && isOpenTransfer(t.status))
+    .reduce((sum, t) => sum + t.amount, 0n);
+}
+
+/** Open receive invoices (unpaid, not cancelled). */
+export function openInvoices(overview: RgbOverview | null): RgbTransferRow[] {
+  return (overview?.transfers ?? []).filter(
+    (t) => t.direction === 'incoming' && t.status === 'WaitingCounterparty'
+  );
+}
+
+/** True when the invoice was created by this wallet (paying it would pay yourself). */
+export function isOwnInvoice(overview: RgbOverview | null, invoice: string): boolean {
+  return (overview?.transfers ?? []).some((t) => t.direction === 'incoming' && t.invoice === invoice);
 }

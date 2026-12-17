@@ -46,6 +46,6 @@ export async function requestSimulatedTestFunds(engine: RgbEngine): Promise<void
   }
   simNetwork.mine();
   const invoice = await sim.witnessReceive({ assetId: SIM_USDT_CONTRACT_ID, amount: 25_000_000 });
-  await faucetEngine.onchainSend({ invoice: invoice.invoice });
+  await faucetEngine.onchainSend({ invoice: invoice.invoice, witnessData: { amountSat: 1_000 } });
   simNetwork.mine();
 }

@@ -60,3 +60,30 @@ describe('applyRgbOverview', () => {
     expect(next.endpointUrl).toBe('ssl://indexer');
   });
 });
+
+import { isOwnInvoice, openInvoices, sumOutgoingPending, type RgbTransferRow } from '../rgb-wallet.js';
+
+describe('activity helpers', () => {
+  const row = (p: Partial<RgbTransferRow>): RgbTransferRow => ({
+    id: Math.random().toString(), asset: 'RGB-USDT', contractId: 'rgb:real', direction: 'outgoing',
+    status: 'WaitingConfirmations', amount: 1n, txid: 't', createdAt: 0, expiresAt: null, invoice: null, ...p,
+  });
+  const ov = (transfers: RgbTransferRow[]): RgbOverview => ({
+    network: 'signet', btc: { vanilla: zero, colored: zero },
+    utxos: { freeColorable: 0, occupiedColorable: 0, coloredSats: 0n, vanillaSats: 0n },
+    assets: [], transfers, btcTransactions: [], lastSyncedAt: 0,
+  });
+
+  it('sums only open outgoing transfers of the asset', () => {
+    const o = ov([row({ amount: 5n }), row({ amount: 7n, status: 'Settled' }), row({ amount: 9n, contractId: 'rgb:other' }), row({ amount: 2n, direction: 'incoming' })]);
+    expect(sumOutgoingPending(o, 'rgb:real')).toBe(5n);
+    expect(sumOutgoingPending(null, 'rgb:real')).toBe(0n);
+  });
+
+  it('finds open and own invoices', () => {
+    const o = ov([row({ direction: 'incoming', status: 'WaitingCounterparty', invoice: 'rgb:inv1' }), row({ direction: 'incoming', status: 'Failed', invoice: 'rgb:inv2' })]);
+    expect(openInvoices(o)).toHaveLength(1);
+    expect(isOwnInvoice(o, 'rgb:inv2')).toBe(true);
+    expect(isOwnInvoice(o, 'rgb:nope')).toBe(false);
+  });
+});

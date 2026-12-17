@@ -80,6 +80,7 @@ export type RgbErrorCode =
   | 'unsupported-asset'
   | 'invalid-destination'
   | 'insufficient-funds'
+  | 'needs-btc-for-fee'
   | 'amount-required'
   | 'unknown-quote';
 
@@ -156,6 +157,26 @@ export interface RgbInvoiceView {
   amount: bigint | null;
   expiresAt: number | null;
   network: string;
+}
+
+/** Rough virtual sizes used for fee estimates (taproot, typical input/output counts). */
+export const SEND_VBYTES = { btc: 150n, asset: 250n } as const;
+/** Sats a sender adds to the new output when paying a witness (non-blinded) RGB invoice. */
+export const WITNESS_OUTPUT_SATS = 1_000n;
+
+export interface RgbSendEstimate {
+  kind: 'asset' | 'btc';
+  asset: AssetId;
+  amount: bigint;
+  /** Estimated network fee in sats. */
+  feeSats: bigint;
+  /** Extra sats that go to the recipient's new output (witness invoices only). */
+  witnessSats: bigint;
+  /** Vanilla sats this send needs in total (amount for BTC sends + fee + witness sats). */
+  btcRequired: bigint;
+  btcAvailable: bigint;
+  enoughBtc: boolean;
+  enoughAsset: boolean;
 }
 
 export interface RgbSendResult {
@@ -472,7 +493,7 @@ export class RgbWallet implements WalletProtocol {
       asset,
       amount,
       // On-chain fee in sats for a ~2-in/3-out taproot tx; paid from vanilla BTC.
-      estimatedFee: feeRateToSatPerVb(feeRate) * 250n,
+      estimatedFee: feeRateToSatPerVb(feeRate) * (asset === 'BTC' ? SEND_VBYTES.btc : SEND_VBYTES.asset),
       routeType: 'direct',
       expiresAt: Math.min(endpoint.expiresAt ?? Number.MAX_SAFE_INTEGER, this.now() + 10 * 60_000),
       rawTargetUri: endpoint.uri,
@@ -703,7 +724,11 @@ export class RgbWallet implements WalletProtocol {
    * Direct send from the wallet screen: an RGB invoice (asset) or a Bitcoin address (BTC).
    * For an asset invoice that fixes its own amount, `amount` may be omitted.
    */
-  async send(params: { destination: string; amount?: bigint; asset?: AssetId }): Promise<RgbSendResult> {
+  private async resolveSend(params: {
+    destination: string;
+    amount?: bigint;
+    asset?: AssetId;
+  }): Promise<{ destination: Exclude<RgbDestination, { kind: 'unknown' }>; asset: AssetId; amount: bigint }> {
     const destination = parseRgbDestination(params.destination, this.network);
     if (destination.kind === 'unknown') {
       throw new RgbWalletError(
@@ -716,7 +741,7 @@ export class RgbWallet implements WalletProtocol {
       if (amount === undefined || amount <= 0n) {
         throw new RgbWalletError('amount-required', 'Enter an amount in sats');
       }
-      return this.sendToDestination(destination, 'BTC', amount, {});
+      return { destination, asset: 'BTC', amount };
     }
     const decoded = await this.decodeInvoice(destination.invoice);
     const contractId = decoded.contractId ?? (params.asset ? this.contractIdFor(params.asset) : null);
@@ -727,7 +752,56 @@ export class RgbWallet implements WalletProtocol {
     if (amount === undefined || amount <= 0n) {
       throw new RgbWalletError('amount-required', 'Enter an amount to send');
     }
-    return this.sendToDestination(destination, this.assetIdFor(contractId), amount, {});
+    return { destination, asset: this.assetIdFor(contractId), amount };
+  }
+
+  private async isWitnessInvoice(invoice: string): Promise<boolean> {
+    const data = await this.requireEngine().decodeRGBInvoice({ invoice });
+    return data.recipientId.startsWith('wvout:');
+  }
+
+  private async estimateFor(
+    destination: Exclude<RgbDestination, { kind: 'unknown' }>,
+    asset: AssetId,
+    amount: bigint
+  ): Promise<RgbSendEstimate & { feeRate: bigint }> {
+    const feeRate = feeRateToSatPerVb(await this.estimateFeeRate());
+    const isBtc = destination.kind === 'btc-address';
+    const witnessSats =
+      !isBtc && (await this.isWitnessInvoice(destination.invoice)) ? WITNESS_OUTPUT_SATS : 0n;
+    const feeSats = feeRate * (isBtc ? SEND_VBYTES.btc : SEND_VBYTES.asset);
+    const balances = await this.getBalances();
+    const btcAvailable = balances.find((b) => b.asset === 'BTC')?.spendable ?? 0n;
+    const assetSpendable = balances.find((b) => b.asset === asset)?.spendable ?? 0n;
+    const btcRequired = feeSats + witnessSats + (isBtc ? amount : 0n);
+    return {
+      kind: isBtc ? 'btc' : 'asset',
+      asset,
+      amount,
+      feeSats,
+      witnessSats,
+      btcRequired,
+      btcAvailable,
+      enoughBtc: btcAvailable >= btcRequired,
+      enoughAsset: isBtc || assetSpendable >= amount,
+      feeRate,
+    };
+  }
+
+  /** Fee and balance check for the review step, without sending anything. */
+  async estimateSend(params: { destination: string; amount?: bigint; asset?: AssetId }): Promise<RgbSendEstimate> {
+    const { destination, asset, amount } = await this.resolveSend(params);
+    const { feeRate: _feeRate, ...estimate } = await this.estimateFor(destination, asset, amount);
+    return estimate;
+  }
+
+  /**
+   * Direct send from the wallet screen: an RGB invoice (asset) or a Bitcoin address (BTC).
+   * For an asset invoice that fixes its own amount, `amount` may be omitted.
+   */
+  async send(params: { destination: string; amount?: bigint; asset?: AssetId }): Promise<RgbSendResult> {
+    const { destination, asset, amount } = await this.resolveSend(params);
+    return this.sendToDestination(destination, asset, amount, {});
   }
 
   private async sendToDestination(
@@ -741,12 +815,17 @@ export class RgbWallet implements WalletProtocol {
     if (destination.kind === 'unknown') {
       throw new RgbWalletError('invalid-destination', 'Unrecognized destination');
     }
-    const feeRate = await this.estimateFeeRate();
-    const balances = await this.getBalances();
-    const spendable = balances.find((b) => b.asset === asset)?.spendable ?? 0n;
-    if (spendable < amount) {
+    const estimate = await this.estimateFor(destination, asset, amount);
+    if (!estimate.enoughAsset || (destination.kind === 'btc-address' && estimate.btcAvailable < amount)) {
       throw new RgbWalletError('insufficient-funds', 'Not enough spendable balance');
     }
+    if (!estimate.enoughBtc) {
+      throw new RgbWalletError(
+        'needs-btc-for-fee',
+        `Add a little BTC for the network fee (needs about ${estimate.btcRequired} sats)`
+      );
+    }
+    const feeRate = Number(estimate.feeRate);
 
     const quoteId = meta.quoteId ?? `rgb-direct-${this.now()}-${++quoteCounter}`;
     const intent: StoredIntent = {
@@ -791,6 +870,9 @@ export class RgbWallet implements WalletProtocol {
         assetId: contractId,
         amount: toEngineAmount(amount),
         feeRate,
+        ...(estimate.witnessSats > 0n
+          ? { witnessData: { amountSat: toEngineAmount(estimate.witnessSats) } }
+          : {}),
       });
       await storage.set(INTENTS_NS, quoteId, JSON.stringify({ ...intent, status: 'broadcast', txid }));
 

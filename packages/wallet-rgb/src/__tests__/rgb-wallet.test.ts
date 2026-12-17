@@ -173,3 +173,30 @@ describe('RgbWallet — RGB assets', () => {
     expect((await bob.wallet.getOverview()).transfers[0]!.status).toBe('Failed');
   });
 });
+
+describe('RgbWallet — send estimates', () => {
+  it('estimates fee and witness sats before sending, and blocks when BTC for fees is missing', async () => {
+    const net = new SimulatedRgbNetwork();
+    const alice = await setupWallet(net, 'alice');
+    const bob = await setupWallet(net, 'bob');
+    alice.engine.issueAsset({ ticker: 'USDT', name: 'Tether', precision: 6, amount: 10_000_000, assetId: USDT_CONTRACT });
+    const inv = await bob.wallet.createAssetInvoice({ contractId: USDT_CONTRACT, amount: 1_000_000n });
+    const before = await alice.wallet.estimateSend({ destination: inv.invoice });
+    expect(before).toMatchObject({ kind: 'asset', feeSats: 500n, witnessSats: 1_000n, btcRequired: 1_500n, enoughBtc: false, enoughAsset: true });
+    await expect(alice.wallet.send({ destination: inv.invoice })).rejects.toMatchObject({ code: 'needs-btc-for-fee' });
+    await fund(net, alice.wallet, 10_000);
+    expect((await alice.wallet.estimateSend({ destination: inv.invoice })).enoughBtc).toBe(true);
+    await alice.wallet.send({ destination: inv.invoice });
+    const btc = (await alice.wallet.getBalances()).find((b) => b.asset === 'BTC')!;
+    expect(btc.spendable).toBe(10_000n - 1_500n);
+  });
+
+  it('counts the amount for BTC sends', async () => {
+    const net = new SimulatedRgbNetwork();
+    const alice = await setupWallet(net, 'alice');
+    const bob = await setupWallet(net, 'bob');
+    await fund(net, alice.wallet, 10_000);
+    const est = await alice.wallet.estimateSend({ destination: await bob.wallet.getBtcAddress(), amount: 9_800n });
+    expect(est).toMatchObject({ kind: 'btc', feeSats: 300n, btcRequired: 10_100n, enoughBtc: false });
+  });
+});

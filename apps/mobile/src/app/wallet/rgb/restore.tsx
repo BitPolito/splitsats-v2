@@ -31,8 +31,13 @@ export default function RgbRestoreScreen() {
     ? valid
       ? 'Looks good.'
       : null
-    : `${words.length} of 12 words`;
-  const fieldError = complete && !valid ? 'Some words are wrong or out of order. Check each one.' : null;
+    : words.length === 0
+      ? 'Recovery phrases have 12 or 24 words.'
+      : words.length < 12
+        ? `${words.length} of 12 words`
+        : `${words.length} words. Recovery phrases have 12 or 24.`;
+  const fieldError =
+    complete && !valid ? "This phrase isn't valid. Check the spelling and order of each word." : null;
 
   const restore = async () => {
     setBusy(true);
@@ -50,7 +55,7 @@ export default function RgbRestoreScreen() {
   return (
     <ScreenTransition variant="push" style={{ backgroundColor: theme.colors.background }}>
       <View style={{ flex: 1, paddingTop: insets.top }}>
-        <StackScreenHeader title="Restore Wallet" subtitle="Enter your recovery phrase" onBack={() => router.back()} />
+        <StackScreenHeader title="Restore Wallet" subtitle="12 or 24 words" onBack={() => router.back()} />
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"

@@ -278,12 +278,13 @@ export function createSimulatedRgbEngine(
       }
       return out;
     },
-    async sendBtc({ address, amount }) {
+    async sendBtc({ address, amount, feeRate }) {
       live();
-      if (amount + SIM_FEE_SATS > w.vanillaSettled) throw new Error('InsufficientBitcoins');
+      const fee = Math.ceil(feeRate) * 150;
+      if (amount + fee > w.vanillaSettled) throw new Error('InsufficientBitcoins');
       const txid = network.txid();
-      w.vanillaSettled -= amount + SIM_FEE_SATS;
-      w.txs.push({ transactionType: 'User', txid, received: 0, sent: amount + SIM_FEE_SATS, fee: SIM_FEE_SATS });
+      w.vanillaSettled -= amount + fee;
+      w.txs.push({ transactionType: 'User', txid, received: 0, sent: amount + fee, fee });
       const receiver = network.addressBook.get(address);
       if (receiver) {
         receiver.vanillaIncoming += amount;
@@ -339,7 +340,7 @@ export function createSimulatedRgbEngine(
         transportEndpoints: ['rpcs://proxy.sim/json-rpc'],
       };
     },
-    async onchainSend({ invoice, assetId, amount }) {
+    async onchainSend({ invoice, assetId, amount, feeRate = 2, witnessData }) {
       live();
       const inv = network.invoices.get(invoice);
       if (!inv || inv.used) throw new Error('InvalidInvoice');
@@ -349,15 +350,17 @@ export function createSimulatedRgbEngine(
       if (!contractId || !qty) throw new Error('InvalidInvoice: asset and amount required');
       const mine = w.assets.get(contractId);
       if (!mine || mine.settled - mine.outgoing < qty) throw new Error('InsufficientAssets');
-      const extra = inv.witness ? WITNESS_SATS : 0;
-      if (w.vanillaSettled < SIM_FEE_SATS + extra) throw new Error('InsufficientBitcoins');
+      if (inv.witness && !witnessData) throw new Error('WitnessDataRequired');
+      const extra = inv.witness ? (witnessData?.amountSat ?? WITNESS_SATS) : 0;
+      const fee = Math.ceil(feeRate) * 250;
+      if (w.vanillaSettled < fee + extra) throw new Error('InsufficientBitcoins');
 
       inv.used = true;
       inv.paidAssetId = contractId;
-      w.vanillaSettled -= SIM_FEE_SATS + extra;
+      w.vanillaSettled -= fee + extra;
       mine.outgoing += qty;
       const txid = network.txid();
-      w.txs.push({ transactionType: 'RgbSend', txid, received: 0, sent: SIM_FEE_SATS + extra, fee: SIM_FEE_SATS });
+      w.txs.push({ transactionType: 'RgbSend', txid, received: 0, sent: fee + extra, fee });
 
       const sendTransfer = w.addTransfer({
         createdAt: network.nowSec(),

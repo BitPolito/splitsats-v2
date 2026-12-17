@@ -9,6 +9,7 @@ import {
   formatMinorCurrency,
   useBalances,
   usePreferences,
+  useRgbWallet,
   useWalletBackup,
   useWalletSelection,
   type WalletProtocolItem,
@@ -39,6 +40,7 @@ export default function WalletTabScreen() {
   const { seedBackedUp, vtxoNeedsRefresh, vtxoRefreshDaysLeft, renewArkVtxo } = useWalletBackup();
   const { hasAvailableWallets, hiddenFundedWallets, setWalletEnabled } = useWalletSelection();
 
+  const rgb = useRgbWallet();
   const [selectedWallet, setSelectedWallet] = useState<WalletProtocolItem | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
 
@@ -205,7 +207,15 @@ export default function WalletTabScreen() {
                     title={w.title}
                     subtitle={w.subtitle}
                     primaryBalance={formatAssetAmount(w.primaryAsset, w.primaryConfirmed)}
-                    statusLabel={w.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
+                    statusLabel={
+                      w.protocol === 'rgb' && rgb.phase !== 'ready'
+                        ? rgb.phase === 'loading'
+                          ? 'Opening…'
+                          : 'Set up ›'
+                        : w.endpointUrl === 'Not configured'
+                          ? '● Ready'
+                          : '● Synced'
+                    }
                     {...(secondary ? { secondaryBalance: secondary } : {})}
                     showDivider={idx > 0}
                     onPress={() =>

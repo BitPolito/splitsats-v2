@@ -139,11 +139,13 @@ export function createRgbController(): RgbWalletController {
       return wallet !== null;
     },
     async createWallet() {
+      if (mnemonic) throw new Error('This device already has a recovery phrase');
       const words = generateMnemonicWords();
       await open(words);
       return words;
     },
     async restoreWallet(words) {
+      if (mnemonic) throw new Error('This device already has a recovery phrase');
       if (!isValidMnemonic(words)) throw new Error('That recovery phrase is not valid');
       await open(words);
     },
@@ -185,6 +187,24 @@ export function createRgbController(): RgbWalletController {
     },
     async prepareUtxos() {
       return requireWallet().prepareUtxos();
+    },
+    async estimateSend({ destination, amount, contractId }) {
+      const w = requireWallet();
+      const e = await w.estimateSend({
+        destination,
+        ...(amount !== undefined ? { amount } : {}),
+        ...(contractId ? { asset: w.assetIdFor(contractId) } : {}),
+      });
+      return {
+        kind: e.kind,
+        amount: e.amount,
+        feeSats: e.feeSats,
+        witnessSats: e.witnessSats,
+        btcRequired: e.btcRequired,
+        btcAvailable: e.btcAvailable,
+        enoughBtc: e.enoughBtc,
+        enoughAsset: e.enoughAsset,
+      };
     },
     async send({ destination, amount, contractId }) {
       const w = requireWallet();
