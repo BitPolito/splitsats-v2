@@ -16,6 +16,7 @@ export const minimalLightTheme: ThemeContract = {
     textPrimary: '#09090B',
     textSecondary: '#52525B',
     accent: '#18181B',
+    accentText: '#18181B',
     accentSecondary: '#27272A',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#18181B',

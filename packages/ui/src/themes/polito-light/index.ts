@@ -23,6 +23,7 @@ export const politoDotMatrixLightTheme: ThemeContract = {
     textPrimary: '#0F172A',
     textSecondary: '#526076', // WCAG AA ~5.9:1 on #F7F8FC
     accent: '#001CE0', // Official BitPolito cobalt
+    accentText: '#001CE0',
     accentSecondary: '#1F3DFF',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#001CE0',

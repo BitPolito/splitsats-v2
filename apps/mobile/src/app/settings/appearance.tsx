@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,17 +18,31 @@ const MODE_OPTIONS = [
   { value: 'dark', label: 'Dark' },
 ] as const satisfies readonly { value: ThemeMode; label: string }[];
 
-const MODE_HINT: Record<ThemeMode, string> = {
-  system: "Switches between your light and dark theme with your phone's setting.",
-  light: 'Always uses your light theme.',
-  dark: 'Always uses your dark theme.',
-};
-
 /** Appearance — light/dark mode (follows the phone by default) and a theme pick per mode. */
 export default function AppearanceScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { theme, themes, appearance, setThemeMode, selectTheme } = useTheme();
+  const { theme, themes, appearance, resolvedScheme, setThemeMode, selectTheme } = useTheme();
+  /** Set when a tap on the other side's theme flipped a pinned mode, so the change is explained. */
+  const [modeSwitchedTo, setModeSwitchedTo] = useState<'light' | 'dark' | null>(null);
+
+  const hint =
+    modeSwitchedTo !== null
+      ? `Switched to ${modeSwitchedTo === 'light' ? 'Light' : 'Dark'} mode to show ${theme.shortName}.`
+      : appearance.mode === 'system'
+        ? `Your phone is in ${resolvedScheme} mode, so ${theme.shortName} is showing. The other pick shows when your phone switches.`
+        : `Always uses your ${appearance.mode} theme, ${theme.shortName}.`;
+
+  const onSelect = (id: string, scheme: 'light' | 'dark') => {
+    const flips = appearance.mode !== 'system' && appearance.mode !== scheme;
+    selectTheme(id);
+    setModeSwitchedTo(flips ? scheme : null);
+  };
+
+  const onMode = (mode: ThemeMode) => {
+    setModeSwitchedTo(null);
+    setThemeMode(mode);
+  };
 
   const sections = [
     { scheme: 'light', title: 'Light Theme', pickedId: appearance.lightThemeId },
@@ -59,19 +73,25 @@ export default function AppearanceScreen() {
             accessibilityLabel="Appearance mode"
             options={MODE_OPTIONS}
             value={appearance.mode}
-            onChange={setThemeMode}
+            onChange={onMode}
           />
-          <Text variant="bodySmall" tone="secondary">
-            {MODE_HINT[appearance.mode]}
+          <Text variant="bodySmall" tone="secondary" accessibilityLiveRegion="polite">
+            {hint}
           </Text>
 
           {sections.map((section) => {
             const candidates = themes.filter((t) => t.mode === section.scheme);
+            const sideHidden = appearance.mode !== 'system' && appearance.mode !== section.scheme;
             return (
               <View key={section.scheme} style={{ gap: 10, paddingTop: theme.spacing.sm }}>
                 <Text variant="label" tone="secondary" accessibilityRole="header">
                   {section.title}
                 </Text>
+                {sideHidden ? (
+                  <Text variant="caption" tone="secondary">
+                    Used in {section.scheme === 'light' ? 'Light' : 'Dark'} mode. Tap one to switch.
+                  </Text>
+                ) : null}
                 <View
                   accessibilityRole="radiogroup"
                   accessibilityLabel={section.title}
@@ -82,8 +102,10 @@ export default function AppearanceScreen() {
                       key={candidate.id}
                       preview={candidate}
                       selected={candidate.id === section.pickedId}
+                      inUse={candidate.id === theme.id}
+                      dimmed={sideHidden}
                       accessibilityContext={`${section.scheme} theme`}
-                      onPress={() => selectTheme(candidate.id)}
+                      onPress={() => onSelect(candidate.id, section.scheme)}
                     />
                   ))}
                 </View>

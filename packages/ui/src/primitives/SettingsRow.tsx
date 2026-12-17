@@ -14,6 +14,8 @@ export interface SettingsRowProps {
   trailing?: React.ReactNode;
   /** Shows a disclosure chevron; set for rows that open another screen. */
   chevron?: boolean;
+  /** Makes the whole row a switch (role + checked state) for on/off settings. */
+  switchValue?: boolean;
   showDivider?: boolean;
   onPress?: () => void;
   accessibilityHint?: string;
@@ -27,6 +29,7 @@ export function SettingsRow({
   valueAccessory,
   trailing,
   chevron = false,
+  switchValue,
   showDivider = false,
   onPress,
   accessibilityHint,
@@ -36,7 +39,10 @@ export function SettingsRow({
     <Pressable
       onPress={onPress}
       disabled={!onPress}
-      accessibilityRole={chevron ? 'link' : 'button'}
+      accessibilityRole={switchValue !== undefined ? 'switch' : chevron ? 'link' : 'button'}
+      {...(switchValue !== undefined
+        ? { accessibilityState: { checked: switchValue }, 'aria-checked': switchValue }
+        : {})}
       accessibilityLabel={value ? `${title}, ${value}` : title}
       {...(accessibilityHint ? { accessibilityHint } : {})}
       style={({ pressed }) => ({

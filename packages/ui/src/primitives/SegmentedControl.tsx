@@ -52,8 +52,8 @@ export function SegmentedControl<T extends string>({
               justifyContent: 'center',
               borderRadius: theme.radii.sm,
               backgroundColor: selected ? theme.colors.surface : 'transparent',
-              borderWidth: selected ? 1 : 0,
-              borderColor: theme.colors.border,
+              borderWidth: selected ? theme.borders.activeWidth : 0,
+              borderColor: theme.colors.accent,
             }}
           >
             <Text variant="bodyStrong" tone={selected ? 'accent' : 'secondary'}>

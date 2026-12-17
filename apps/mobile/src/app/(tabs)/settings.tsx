@@ -98,7 +98,12 @@ export default function SettingsTabScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text variant="heading">{preferences.displayName}</Text>
-                <Text variant="code" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
+                <Text
+                  variant={preferences.npubShort.startsWith('npub') ? 'code' : 'caption'}
+                  tone="secondary"
+                  numberOfLines={1}
+                  style={{ marginTop: 2 }}
+                >
                   {preferences.npubShort}
                 </Text>
               </View>
@@ -187,11 +192,9 @@ export default function SettingsTabScreen() {
               subtitle="Show invoice & Nostr details"
               showDivider
               onPress={toggleProtocolMode}
+              switchValue={preferences.protocolMode}
               trailing={
                 <View
-                  accessibilityRole="switch"
-                  accessibilityState={{ checked: preferences.protocolMode }}
-                  aria-checked={preferences.protocolMode}
                   style={{
                     paddingHorizontal: 10,
                     paddingVertical: 6,

@@ -23,6 +23,7 @@ export const cypherpunkTheme: ThemeContract = {
     textPrimary: '#E8F1EC',
     textSecondary: '#738C7E',
     accent: '#00E676',
+    accentText: '#00E676',
     accentSecondary: '#00C853',
     accentContrast: '#04120A',
     brandMarkBg: '#0B100D',

@@ -45,6 +45,8 @@ export interface ThemeContract {
     textPrimary: string;
     textSecondary: string;
     accent: string;
+    /** Accent for text and icons on surfaces; must reach 4.5:1 on surface, surfaceElevated and background. */
+    accentText: string;
     accentSecondary: string;
     accentContrast: string;
     brandMarkBg: string;
