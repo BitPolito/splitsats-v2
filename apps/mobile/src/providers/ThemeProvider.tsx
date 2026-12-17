@@ -1,11 +1,14 @@
 import React from 'react';
-import { DEFAULT_THEME_ID, ThemeProvider as UiThemeProvider } from '@splitsats/ui';
+import { ThemeProvider as UiThemeProvider } from '@splitsats/ui';
 
 export interface AppThemeProviderProps {
   children: React.ReactNode;
 }
 
-/** Mounts @splitsats/ui ThemeProvider defaulting to PoliTo Dot-Matrix Light. */
+/**
+ * Mounts @splitsats/ui ThemeProvider. Defaults to following the phone's light/dark mode
+ * (PoliTo Light by day, BitPolito Dark by night) until a stored preference is wired in.
+ */
 export function AppThemeProvider({ children }: AppThemeProviderProps) {
-  return <UiThemeProvider initialThemeId={DEFAULT_THEME_ID}>{children}</UiThemeProvider>;
+  return <UiThemeProvider>{children}</UiThemeProvider>;
 }

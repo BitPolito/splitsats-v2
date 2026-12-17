@@ -4,6 +4,8 @@ import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography
 export const bitpolitoTheme: ThemeContract = {
   id: 'bitpolito-dark',
   name: 'BitPolito Dark',
+  shortName: 'BitPolito Dark',
+  tagline: 'Obsidian & cobalt',
   description: 'Deep obsidian canvas with BitPolito cobalt hero and luminous dark surfaces',
   mode: 'dark',
   colors: {

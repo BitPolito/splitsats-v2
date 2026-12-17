@@ -31,6 +31,10 @@ export interface ThemeShadow {
 export interface ThemeContract {
   id: string;
   name: string;
+  /** Compact name for pickers and summary rows (e.g. "PoliTo Light"). */
+  shortName: string;
+  /** Two-to-four word flavour line shown under the theme preview. */
+  tagline: string;
   description: string;
   mode: 'light' | 'dark';
   colors: {
