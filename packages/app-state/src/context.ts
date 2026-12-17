@@ -13,6 +13,8 @@ import {
   resolveOnboardingPick,
   sanitizeWalletPick,
 } from './wallet-selection.js';
+import { applyRgbOverview, type RgbOverview, type RgbWalletController } from './rgb-wallet.js';
+import { useRgbRuntime, type RgbRuntime } from './hooks/useRgbWallet.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -29,6 +31,8 @@ export interface SplitSatsStoreValue {
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
+  /** Live RGB wallet runtime (phase `unavailable` when no controller was injected). */
+  rgb: RgbRuntime;
 }
 
 const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
@@ -41,6 +45,8 @@ export interface SplitSatsStateProviderProps {
    * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
    */
   availableProtocols?: readonly ProtocolId[];
+  /** RGB wallet implementation injected by the composition root (apps/mobile). */
+  rgbWallet?: RgbWalletController;
   children: React.ReactNode;
 }
 
@@ -51,6 +57,7 @@ export interface SplitSatsStateProviderProps {
 export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
+  rgbWallet,
   children,
 }: SplitSatsStateProviderProps) {
   const [snapshot, setSnapshot] = useState<AppStateSnapshot>(() => {
@@ -255,6 +262,25 @@ export function SplitSatsStateProvider({
     [snapshot.walletSelection, snapshot.wallets]
   );
 
+  const rgbIndexer = rgbWallet?.endpoints.indexer ?? 'Not configured';
+  const rgb = useRgbRuntime(rgbWallet, {
+    onOverview: (overview: RgbOverview) => {
+      setSnapshot((prev) => ({
+        ...prev,
+        wallets: prev.wallets.map((w) =>
+          w.protocol === 'rgb' ? applyRgbOverview(w, overview, rgbIndexer) : w
+        ),
+      }));
+    },
+    onRecoveryWords: (words, backedUp) => {
+      setSnapshot((prev) => ({
+        ...prev,
+        recoveryWords: words,
+        preferences: { ...prev.preferences, seedBackedUp: backedUp && words !== null },
+      }));
+    },
+  });
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -269,6 +295,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      rgb,
     }),
     [
       snapshot,
@@ -283,6 +310,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      rgb,
     ]
   );
 

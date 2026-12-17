@@ -9,4 +9,9 @@
  *   4. global.Buffer = Buffer
  */
 
-export {};
+// Hermes has no crypto.getRandomValues; BIP-39 phrase generation needs it.
+import 'react-native-get-random-values';
+// @utexo/rgb-sdk-core reads a global Buffer for PSBTs and message signatures.
+import { Buffer } from 'buffer';
+
+(globalThis as { Buffer?: typeof Buffer }).Buffer ??= Buffer;

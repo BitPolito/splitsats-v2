@@ -48,6 +48,16 @@ function RootNavigator() {
           name="wallet/backup"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
+        <Stack.Screen name="wallet/rgb/index" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="wallet/rgb/restore" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen
+          name="wallet/rgb/receive"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen
+          name="wallet/rgb/send"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
       </Stack>
     </>
   );

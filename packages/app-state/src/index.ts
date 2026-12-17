@@ -11,3 +11,5 @@ export * from './hooks/useWalletBackup.js';
 export * from './hooks/useActivity.js';
 export * from './hooks/usePreferences.js';
 export * from './hooks/useWalletSelection.js';
+export * from './rgb-wallet.js';
+export * from './hooks/useRgbWallet.js';

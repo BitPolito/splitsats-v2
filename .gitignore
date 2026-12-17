@@ -27,3 +27,6 @@ apps/mobile/android/
 # OS & Editor
 .DS_Store
 *.log
+
+# Expo web export used for local previews
+apps/mobile/dist-web/
