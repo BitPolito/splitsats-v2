@@ -1,11 +1,18 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { ProtocolId } from '@splitsats/wallet-contract';
 import { createEmptyAppSnapshot } from './defaults.js';
 import type {
   AppStateSnapshot,
   DisplayUnit,
   NewExpenseInput,
   NewGroupInput,
+  WalletToggleResult,
 } from './types.js';
+import {
+  getDisableBlockReason,
+  resolveOnboardingPick,
+  sanitizeWalletPick,
+} from './wallet-selection.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -18,6 +25,10 @@ export interface SplitSatsStoreValue {
   createGroup: (input: NewGroupInput) => string;
   addExpense: (input: NewExpenseInput) => void;
   markDebtSettled: (debtId: string, queuedOffline: boolean) => void;
+  /** Saves the first-run wallet pick (funded wallets are always kept on) and marks onboarding as done. */
+  completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
+  /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
+  setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
 }
 
 const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
@@ -25,6 +36,11 @@ const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
 export interface SplitSatsStateProviderProps {
   /** Optional hydrated state snapshot from @splitsats/core or test fixtures; defaults to empty state. */
   initialSnapshot?: AppStateSnapshot;
+  /**
+   * Wallets whose packages report themselves as implemented, resolved by the app's composition root.
+   * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
+   */
+  availableProtocols?: readonly ProtocolId[];
   children: React.ReactNode;
 }
 
@@ -34,11 +50,26 @@ export interface SplitSatsStateProviderProps {
  */
 export function SplitSatsStateProvider({
   initialSnapshot,
+  availableProtocols,
   children,
 }: SplitSatsStateProviderProps) {
-  const [snapshot, setSnapshot] = useState<AppStateSnapshot>(
-    () => initialSnapshot ?? createEmptyAppSnapshot()
-  );
+  const [snapshot, setSnapshot] = useState<AppStateSnapshot>(() => {
+    const base = initialSnapshot ?? createEmptyAppSnapshot();
+    return availableProtocols
+      ? { ...base, walletSelection: { ...base.walletSelection, availableProtocols } }
+      : base;
+  });
+
+  const availableKey = availableProtocols?.join(',');
+  useEffect(() => {
+    if (availableKey === undefined) return;
+    const next = availableKey === '' ? [] : (availableKey.split(',') as ProtocolId[]);
+    setSnapshot((prev) =>
+      prev.walletSelection.availableProtocols.join(',') === availableKey
+        ? prev
+        : { ...prev, walletSelection: { ...prev.walletSelection, availableProtocols: next } }
+    );
+  }, [availableKey]);
 
   const setDisplayUnit = useCallback((unit: DisplayUnit) => {
     setSnapshot((prev) => ({
@@ -105,9 +136,7 @@ export function SplitSatsStateProvider({
   const createGroup = useCallback((input: NewGroupInput): string => {
     const id = `grp-${Date.now()}`;
     setSnapshot((prev) => {
-      const cleanedMembers = input.memberNames
-        .map((m) => m.trim())
-        .filter((m) => m.length > 0);
+      const cleanedMembers = input.memberNames.map((m) => m.trim()).filter((m) => m.length > 0);
       const allInitials = [
         prev.preferences.initials,
         ...cleanedMembers.map((name) => name.slice(0, 2).toUpperCase()),
@@ -153,9 +182,7 @@ export function SplitSatsStateProvider({
         totalAmount: input.totalAmount,
         myShareDelta: owedToUser,
         rateMode: input.rateMode,
-        ...(input.fiatMinorLocked !== undefined
-          ? { fiatMinorLocked: input.fiatMinorLocked }
-          : {}),
+        ...(input.fiatMinorLocked !== undefined ? { fiatMinorLocked: input.fiatMinorLocked } : {}),
         signerName: 'You',
       };
 
@@ -185,6 +212,49 @@ export function SplitSatsStateProvider({
     }));
   }, []);
 
+  const completeWalletOnboarding = useCallback((enabled: readonly ProtocolId[]) => {
+    setSnapshot((prev) => ({
+      ...prev,
+      walletSelection: {
+        ...prev.walletSelection,
+        enabledProtocols: resolveOnboardingPick(
+          enabled,
+          prev.wallets,
+          prev.walletSelection.availableProtocols
+        ),
+        onboardingComplete: true,
+      },
+    }));
+  }, []);
+
+  const setWalletEnabled = useCallback(
+    (protocol: ProtocolId, enabled: boolean): WalletToggleResult => {
+      const selection = snapshot.walletSelection;
+      if (enabled) {
+        if (!selection.availableProtocols.includes(protocol)) {
+          return { ok: false, reason: 'not-available' };
+        }
+        if (selection.enabledProtocols.includes(protocol)) return { ok: true };
+      } else {
+        const reason = getDisableBlockReason(protocol, snapshot.wallets, selection);
+        if (reason) return { ok: false, reason };
+      }
+
+      setSnapshot((prev) => {
+        const current = prev.walletSelection.enabledProtocols;
+        const nextEnabled = enabled
+          ? sanitizeWalletPick([...current, protocol], prev.walletSelection.availableProtocols)
+          : current.filter((p) => p !== protocol);
+        return {
+          ...prev,
+          walletSelection: { ...prev.walletSelection, enabledProtocols: nextEnabled },
+        };
+      });
+      return { ok: true };
+    },
+    [snapshot.walletSelection, snapshot.wallets]
+  );
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -197,6 +267,8 @@ export function SplitSatsStateProvider({
       createGroup,
       addExpense,
       markDebtSettled,
+      completeWalletOnboarding,
+      setWalletEnabled,
     }),
     [
       snapshot,
@@ -209,6 +281,8 @@ export function SplitSatsStateProvider({
       createGroup,
       addExpense,
       markDebtSettled,
+      completeWalletOnboarding,
+      setWalletEnabled,
     ]
   );
 

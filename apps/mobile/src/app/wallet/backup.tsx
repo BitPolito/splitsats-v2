@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWalletBackup } from '@splitsats/app-state';
@@ -10,10 +10,11 @@ import {
   HealthBanner,
   ScreenTransition,
   StackScreenHeader,
+  Text,
   useTheme,
 } from '@splitsats/ui';
 
-/** Progressive 12-Word BIP-39 Seed Backup Screen protecting all 5 wallets + Nostr NIP-06 identity. */
+/** Progressive 12-Word BIP-39 Seed Backup Screen protecting all wallets + Nostr NIP-06 identity. */
 export default function SeedBackupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -27,7 +28,7 @@ export default function SeedBackupScreen() {
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <StackScreenHeader
           title="Recovery Phrase"
-          subtitle="Single BIP-39 seed for Nostr + all 5 wallets"
+          subtitle="Single BIP-39 seed for Nostr + all your wallets"
           onBack={() => router.back()}
         />
 
@@ -49,9 +50,7 @@ export default function SeedBackupScreen() {
               <HealthBanner
                 tone={seedBackedUp ? 'success' : 'warning'}
                 title={
-                  seedBackedUp
-                    ? 'Recovery phrase verified ✓'
-                    : 'Write these words on paper offline'
+                  seedBackedUp ? 'Recovery phrase verified ✓' : 'Write these words on paper offline'
                 }
                 subtitle="SplitSats has zero servers. Only this phrase can recover your Ark, Spark, Lightning, Liquid, and RGB funds."
               />
@@ -75,25 +74,10 @@ export default function SeedBackupScreen() {
                           gap: 6,
                         }}
                       >
-                        <Text
-                          style={{
-                            fontFamily: theme.typography.fontFamilyMono,
-                            fontSize: 11,
-                            color: theme.colors.textSecondary,
-                          }}
-                        >
+                        <Text variant="code" tone="secondary">
                           {idx + 1}.
                         </Text>
-                        <Text
-                          style={{
-                            fontFamily: theme.typography.fontFamilyMono,
-                            fontSize: 12,
-                            fontWeight: '700',
-                            color: theme.colors.textPrimary,
-                          }}
-                        >
-                          {revealed ? word : '•••••'}
-                        </Text>
+                        <Text variant="code">{revealed ? word : '•••••'}</Text>
                       </View>
                     ))}
                   </View>
