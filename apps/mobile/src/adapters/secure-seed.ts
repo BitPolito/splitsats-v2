@@ -1,10 +1,14 @@
 /**
- * @splitsats/mobile/adapters — Hardware-Backed SecureSeedPort (Dev 3)
+ * @splitsats/mobile/adapters — SecureSeedPort for web previews (Dev 3)
  *
- * What should sit here:
- * - Concrete implementation of SecureSeedPort (from @splitsats/core) backed by expo-secure-store
- * - Stores the BIP-39 root seed inside iOS Keychain (Secure Enclave) / Android Keystore with
- *   biometric / device passcode protection enabled
+ * expo-secure-store has no web implementation, so the Expo web build keeps the phrase in memory
+ * for the tab's lifetime. iOS and Android use secure-seed.native.ts (Keychain / Keystore).
  */
 
-export {};
+import { createMemorySeedPort, type SecureSeedPort } from '@splitsats/core';
+
+export const SECURE_SEED_PERSISTENT = false;
+
+export function createSecureSeedPort(): SecureSeedPort {
+  return createMemorySeedPort();
+}

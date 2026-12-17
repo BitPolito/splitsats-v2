@@ -6,7 +6,7 @@ export default {
   web: {
     bundler: 'metro',
   },
-  plugins: ['expo-router'],
+  plugins: ['expo-router', ['expo-secure-store', { configureAndroidBackup: true, faceIDPermission: false }]],
   experiments: {
     typedRoutes: false,
   },
