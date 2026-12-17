@@ -9,4 +9,5 @@
  *   4. global.Buffer = Buffer
  */
 
-export {};
+// Hermes has no crypto.getRandomValues; BIP-39 phrase generation needs it.
+import 'react-native-get-random-values';
