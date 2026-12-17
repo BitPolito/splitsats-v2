@@ -63,7 +63,7 @@ export default function OnboardingWelcomeScreen() {
               onPress={() => router.push('/onboarding/create')}
             />
             <Button
-              label="I Already Have a Recovery Phrase"
+              label="Restore a Wallet"
               variant="ghost"
               fullWidth
               onPress={() => router.push('/onboarding/restore')}
@@ -72,11 +72,14 @@ export default function OnboardingWelcomeScreen() {
         ) : phrase.status === 'loading' ? (
           <Button label="Opening your wallet…" fullWidth disabled />
         ) : (
-          <HealthBanner
-            tone="danger"
-            title="Couldn't open your recovery phrase"
-            subtitle={`${phrase.error ?? 'The secure storage on this device could not be read.'} Restart the app to try again.`}
-          />
+          <>
+            <HealthBanner
+              tone="danger"
+              title="Couldn't open your recovery phrase"
+              subtitle={phrase.error ?? 'The secure storage on this device could not be read.'}
+            />
+            <Button label="Try Again" fullWidth onPress={phrase.reload} />
+          </>
         )
       }
     >

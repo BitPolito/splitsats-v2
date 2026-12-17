@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, type TextInput } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   isRecoveryWordAt,
@@ -15,14 +15,18 @@ import { onboardingStepCount } from '../../components/onboarding-steps.js';
 
 /**
  * New recovery phrase: show the 12 words, then ask for three of them back before saving.
- * The words stay in this screen's state (never in a route param) until they are saved.
+ * The words stay in app-state memory (never in a route param) until they are saved, so going
+ * Back and returning shows the same phrase. They are hidden until the user taps Reveal.
+ * Copy is deliberately not offered: the phrase belongs on paper, not on the clipboard.
  */
 export default function OnboardingCreatePhraseScreen() {
   const router = useRouter();
   const phrase = useRecoveryPhrase();
   const { hasAvailableWallets, completeWalletOnboarding } = useWalletSelection();
 
-  const [words] = useState(() => phrase.generate());
+  const [words] = useState(() => phrase.draft());
+  const [revealed, setRevealed] = useState(false);
+  const inputs = useRef<(TextInput | null)[]>([]);
   const [positions] = useState(() => pickRecoveryCheckPositions(words.length));
   const [phase, setPhase] = useState<'write' | 'check'>('write');
   const [answers, setAnswers] = useState<string[]>(() => positions.map(() => ''));
@@ -54,7 +58,11 @@ export default function OnboardingCreatePhraseScreen() {
         totalSteps={totalSteps}
         footer={
           <>
-            <Button label="I've Written Them Down" fullWidth onPress={() => setPhase('check')} />
+            {revealed ? (
+              <Button label="I've Written Them Down" fullWidth onPress={() => setPhase('check')} />
+            ) : (
+              <Button label="Reveal the 12 Words" fullWidth onPress={() => setRevealed(true)} />
+            )}
             <Button label="Back" variant="ghost" fullWidth onPress={() => router.back()} />
           </>
         }
@@ -63,11 +71,11 @@ export default function OnboardingCreatePhraseScreen() {
           Your recovery phrase
         </Text>
         <Text variant="body" tone="secondary">
-          These 12 words back up every wallet in SplitSats and your Nostr identity. Write them on
-          paper, in order, and keep them offline.
+          These 12 words back up every wallet in SplitSats and your Nostr identity. Make sure no one
+          can see your screen, then write them on paper, in order, and keep them offline.
         </Text>
         <Card>
-          <RecoveryWordGrid words={words} />
+          <RecoveryWordGrid words={words} revealed={revealed} />
         </Card>
         <HealthBanner
           tone="warning"
@@ -124,6 +132,16 @@ export default function OnboardingCreatePhraseScreen() {
                   setChecked((prev) => prev.map((c, j) => (j === i ? false : c)));
                 }}
                 onBlur={() => setChecked((prev) => prev.map((c, j) => (j === i ? true : c)))}
+                inputRef={(el: TextInput | null) => {
+                  inputs.current[i] = el;
+                }}
+                blurOnSubmit={false}
+                onSubmitEditing={() => {
+                  setChecked((prev) => prev.map((c, j) => (j === i ? true : c)));
+                  const next = inputs.current[i + 1];
+                  if (next) next.focus();
+                  else if (allCorrect && !busy) void save();
+                }}
                 autoComplete="off"
                 importantForAutofill="no"
                 returnKeyType={i === positions.length - 1 ? 'done' : 'next'}

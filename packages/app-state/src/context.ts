@@ -1,4 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ProtocolId } from '@splitsats/wallet-contract';
 import {
   createMemorySeedPort,
@@ -39,8 +47,10 @@ export interface SplitSatsStoreValue {
 }
 
 export interface RecoveryPhraseActions {
-  /** A new 12-word phrase, not saved. */
-  generate: () => string[];
+  /** A new 12-word phrase, not saved. The same words until a phrase is saved. */
+  draft: () => string[];
+  /** Reads the vault again (after a load error). */
+  reload: () => void;
   isValid: (words: readonly string[]) => boolean;
   /** Saves the phrase to the vault; a saved phrase counts as backed up (verified or restored). */
   save: (words: readonly string[]) => Promise<void>;
@@ -280,9 +290,13 @@ export function SplitSatsStateProvider({
 
   // A fixture snapshot that already settles the phrase (UI previews) skips the vault read.
   const [loadsPhrase] = useState(() => snapshot.recoveryPhrase.status === 'loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   useEffect(() => {
     if (!loadsPhrase) return;
     let cancelled = false;
+    if (loadAttempt > 0) {
+      setSnapshot((prev) => ({ ...prev, recoveryPhrase: { status: 'loading', error: null } }));
+    }
     keyring.load().then(
       (words) => {
         if (cancelled) return;
@@ -307,14 +321,23 @@ export function SplitSatsStateProvider({
     return () => {
       cancelled = true;
     };
-  }, [keyring, loadsPhrase]);
+  }, [keyring, loadsPhrase, loadAttempt]);
+
+  // The unsaved new phrase lives here, so leaving and re-entering the create screen shows the
+  // same words. Dropped once a phrase is saved.
+  const draftRef = useRef<string[] | null>(null);
 
   const recoveryPhrase = useMemo<RecoveryPhraseActions>(
     () => ({
-      generate: () => keyring.generate(),
+      draft: () => {
+        if (!draftRef.current) draftRef.current = keyring.generate();
+        return [...draftRef.current];
+      },
+      reload: () => setLoadAttempt((n) => n + 1),
       isValid: (words) => keyring.isValid(words),
       save: async (words) => {
         await keyring.save(words);
+        draftRef.current = null;
         const saved = keyring.words();
         setSnapshot((prev) => ({
           ...prev,

@@ -34,11 +34,15 @@ export function isRecoveryWordAt(
   return expected !== undefined && input.trim().toLowerCase() === expected;
 }
 
-/** Splits typed or pasted text into lowercase words. */
+/**
+ * Splits typed or pasted text into lowercase words. Drops position numbers from numbered lists
+ * ("1. abandon", "2) ability", "3.able").
+ */
 export function splitRecoveryInput(input: string): string[] {
   return input
     .normalize('NFKD')
     .toLowerCase()
-    .split(/\s+/)
+    .split(/[\s,]+/)
+    .map((w) => w.replace(/^\d+[.):-]*/, ''))
     .filter((w) => w.length > 0);
 }

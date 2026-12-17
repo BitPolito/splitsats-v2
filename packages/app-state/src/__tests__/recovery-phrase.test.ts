@@ -30,5 +30,11 @@ describe('recovery check', () => {
 
   it('splits pasted phrases', () => {
     expect(splitRecoveryInput(' Abandon\n ABILITY\table ')).toEqual(['abandon', 'ability', 'able']);
+    expect(splitRecoveryInput('1. abandon 2) ability\n3.able, 12 about')).toEqual([
+      'abandon',
+      'ability',
+      'able',
+      'about',
+    ]);
   });
 });

@@ -14,16 +14,18 @@ export default function OnboardingRestorePhraseScreen() {
   const { hasAvailableWallets, completeWalletOnboarding } = useWalletSelection();
 
   const [input, setInput] = useState('');
+  const [focused, setFocused] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const words = splitRecoveryInput(input);
-  // Don't flag the word still being typed (no space after it yet).
-  const typing = input.length > 0 && !/\s$/.test(input);
+  // Don't flag the word still being typed: the field has focus, no space follows it, and the
+  // phrase isn't 12 or 24 words yet (a pasted phrase is judged whole straight away).
+  const typing =
+    focused && input.length > 0 && !/\s$/.test(input) && words.length !== 12 && words.length !== 24;
   const unknown = phrase.unknownWords(typing ? words.slice(0, -1) : words);
-  const unknownLast = phrase.unknownWords(words.slice(-1)).length > 0;
   const complete = words.length === 12 || words.length === 24;
-  const valid = complete && unknown.length === 0 && !unknownLast && phrase.isValid(words);
+  const valid = complete && phrase.unknownWords(words).length === 0 && phrase.isValid(words);
 
   const hint =
     words.length === 0
@@ -38,7 +40,7 @@ export default function OnboardingRestorePhraseScreen() {
   const fieldError =
     unknown.length > 0
       ? `Not a recovery word: ${unknown.slice(0, 3).join(', ')}${unknown.length > 3 ? '…' : ''}`
-      : complete && !valid && !(typing && unknownLast)
+      : complete && !valid
         ? "This phrase isn't valid. Check the spelling and order of each word."
         : words.length > 24
           ? 'Too many words. Recovery phrases have 12 or 24.'
@@ -85,6 +87,8 @@ export default function OnboardingRestorePhraseScreen() {
             label="Recovery phrase"
             value={input}
             onChangeText={setInput}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             placeholder="word1 word2 word3 …"
             multiline
             numberOfLines={4}

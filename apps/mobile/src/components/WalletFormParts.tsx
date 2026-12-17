@@ -95,13 +95,22 @@ export function Field({
   hint,
   error,
   large,
+  inputRef,
   ...input
-}: TextInputProps & { label?: string; hint?: string | null; error?: string | null; large?: boolean }) {
+}: TextInputProps & {
+  label?: string;
+  hint?: string | null;
+  error?: string | null;
+  large?: boolean;
+  /** Ref to the underlying TextInput (focus chaining). */
+  inputRef?: React.Ref<TextInput>;
+}) {
   const { theme } = useTheme();
   return (
     <View style={{ gap: 6 }}>
       {label ? <SectionLabel>{label}</SectionLabel> : null}
       <TextInput
+        ref={inputRef}
         placeholderTextColor={theme.colors.textSecondary}
         autoCapitalize="none"
         autoCorrect={false}

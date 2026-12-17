@@ -8,7 +8,10 @@ export interface RecoveryWordGridProps {
   revealed?: boolean;
 }
 
-/** Numbered 3-column grid of recovery words, in reading order (1, 2, 3 across). */
+/**
+ * Numbered 2-column grid of recovery words, in reading order (1, 2 across). Two columns so the
+ * longest BIP-39 words (8 letters) fit on a 320 pt phone; words wrap rather than truncate.
+ */
 export function RecoveryWordGrid({ words, revealed = true }: RecoveryWordGridProps) {
   const { theme } = useTheme();
   return (
@@ -22,7 +25,9 @@ export function RecoveryWordGrid({ words, revealed = true }: RecoveryWordGridPro
           accessible
           accessibilityLabel={revealed ? `Word ${idx + 1}: ${word}` : `Word ${idx + 1}, hidden`}
           style={{
-            width: '31%',
+            width: '48%',
+            flexGrow: 1,
+            paddingVertical: 8,
             minHeight: 44,
             paddingHorizontal: 10,
             borderRadius: theme.radii.sm,
@@ -37,7 +42,7 @@ export function RecoveryWordGrid({ words, revealed = true }: RecoveryWordGridPro
           <Text variant="code" tone="secondary">
             {`${idx + 1}.`}
           </Text>
-          <Text variant="code" numberOfLines={1} style={{ flexShrink: 1 }}>
+          <Text variant="code" style={{ flexShrink: 1 }}>
             {revealed ? word : '•••••'}
           </Text>
         </View>

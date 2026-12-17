@@ -53,7 +53,7 @@ export default function SeedBackupScreen() {
                 title={
                   seedBackedUp ? 'Recovery phrase verified ✓' : 'Write these words on paper offline'
                 }
-                subtitle="SplitSats has zero servers. Only this phrase can recover your Ark, Spark, Lightning, Liquid, and RGB funds."
+                subtitle="SplitSats has zero servers. Only this phrase can recover all your wallets and your Nostr identity."
               />
 
               <Card>
