@@ -8,6 +8,10 @@ export interface ThemePreviewTileProps {
   /** Theme to preview; the mini mock is drawn from its own tokens. */
   preview: ThemeContract;
   selected: boolean;
+  /** This tile's theme is the one currently on screen. */
+  inUse?: boolean;
+  /** De-emphasise the tile (its side isn't shown in the current pinned mode). */
+  dimmed?: boolean;
   onPress: () => void;
   /** Extra screen-reader context, e.g. "light theme". */
   accessibilityContext?: string;
@@ -20,6 +24,8 @@ export interface ThemePreviewTileProps {
 export function ThemePreviewTile({
   preview,
   selected,
+  inUse = false,
+  dimmed = false,
   onPress,
   accessibilityContext,
 }: ThemePreviewTileProps) {
@@ -35,7 +41,7 @@ export function ThemePreviewTile({
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
-      accessibilityLabel={[preview.shortName, accessibilityContext, selected ? 'selected' : null]
+      accessibilityLabel={[preview.shortName, accessibilityContext, inUse ? 'in use' : null]
         .filter(Boolean)
         .join(', ')}
       style={{
@@ -46,6 +52,7 @@ export function ThemePreviewTile({
         borderWidth: selected ? theme.borders.activeWidth : theme.borders.cardWidth,
         borderColor: selected ? theme.colors.accent : theme.colors.border,
         backgroundColor: theme.colors.surface,
+        opacity: dimmed ? 0.55 : 1,
       }}
     >
       <View
@@ -117,6 +124,22 @@ export function ThemePreviewTile({
         <Text variant="caption" tone="secondary" numberOfLines={1}>
           {preview.tagline}
         </Text>
+        {inUse ? (
+          <View
+            style={{
+              alignSelf: 'flex-start',
+              marginTop: 6,
+              paddingHorizontal: 6,
+              paddingVertical: 2,
+              borderRadius: theme.radii.xs,
+              backgroundColor: theme.colors.successBg,
+            }}
+          >
+            <Text variant="captionStrong" tone="success">
+              In use
+            </Text>
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );

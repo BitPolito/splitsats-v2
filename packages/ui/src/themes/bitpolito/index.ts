@@ -16,6 +16,7 @@ export const bitpolitoTheme: ThemeContract = {
     textPrimary: '#F8FAFC',
     textSecondary: '#9CA8C2',
     accent: '#3B66FF',
+    accentText: '#8FA8FF',
     accentSecondary: '#001CE0',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#001CE0',

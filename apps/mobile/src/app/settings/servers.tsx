@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useWalletBackup, useWalletSelection } from '@splitsats/app-state';
+import { usePreferences, useWalletBackup, useWalletSelection } from '@splitsats/app-state';
 import { Card, ScreenTransition, StackScreenHeader, Text, useTheme } from '@splitsats/ui';
 
 /** Custom Servers — the Nostr and wallet endpoints the app talks to (only for enabled wallets). */
@@ -12,9 +12,13 @@ export default function CustomServersScreen() {
   const { theme } = useTheme();
   const { customEndpoints } = useWalletBackup();
   const { enabledProtocols } = useWalletSelection();
+  const { sync } = usePreferences();
+  const relayValue =
+    sync.relays.length === 0 ? 'None configured' : sync.relays.map((r) => r.url).join('\n');
 
   const rows = (
     [
+      ['Nostr Relays', relayValue, null],
       ['Ark ASP', customEndpoints.arkAsp, 'ark'],
       ['Liquid Electrum', customEndpoints.liquidElectrum, 'liquid'],
       ['Blossom Media', customEndpoints.blossomServer, null],
@@ -53,12 +57,18 @@ export default function CustomServersScreen() {
                 <Text variant="label" tone="secondary">
                   {label}
                 </Text>
-                <Text variant="code" tone="accent">
+                <Text
+                  variant={/^(wss?|https?):\/\//.test(val) ? 'code' : 'bodySmall'}
+                  tone="secondary"
+                >
                   {val}
                 </Text>
               </View>
             ))}
           </Card>
+          <Text variant="caption" tone="secondary">
+            Editing servers is coming soon. Only servers for wallets you have turned on are shown.
+          </Text>
         </ScrollView>
       </View>
     </ScreenTransition>
