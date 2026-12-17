@@ -7,3 +7,4 @@ export * from './SettleSheet.js';
 export * from './HealthBanner.js';
 export * from './ProtocolRow.js';
 export * from './EmptyState.js';
+export * from './QrCode.js';
