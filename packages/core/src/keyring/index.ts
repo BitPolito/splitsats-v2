@@ -19,3 +19,5 @@ export interface KeyringManager {
   deriveNostrKeypair(): Promise<{ pubkey: string; signEvent: (hash: Uint8Array) => Promise<string> }>;
   deriveProtocolSeed(protocol: 'ark' | 'spark' | 'lightning' | 'liquid' | 'rgb'): Promise<Uint8Array>;
 }
+
+export * from './mnemonic.js';
