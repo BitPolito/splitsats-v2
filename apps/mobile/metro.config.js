@@ -28,23 +28,16 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       filePath: path.resolve(projectRoot, 'src/wallets/rgb-engine.ts'),
     };
   }
+  const resolve = defaultResolveRequest ?? context.resolveRequest;
   if (moduleName.startsWith('.') && moduleName.endsWith('.js')) {
-    const base = moduleName.slice(0, -3);
-    for (const ext of ['.tsx', '.ts', '.jsx', '.js']) {
-      try {
-        if (defaultResolveRequest) {
-          return defaultResolveRequest(context, base + ext, platform);
-        }
-        return context.resolveRequest(context, base + ext, platform);
-      } catch {
-        // try next extension
-      }
+    try {
+      // No extension, so Metro still picks platform files (`.native.ts`, `.ios.tsx`, ...) first.
+      return resolve(context, moduleName.slice(0, -3), platform);
+    } catch {
+      // fall through to the literal `.js` path
     }
   }
-  if (defaultResolveRequest) {
-    return defaultResolveRequest(context, moduleName, platform);
-  }
-  return context.resolveRequest(context, moduleName, platform);
+  return resolve(context, moduleName, platform);
 };
 
 module.exports = config;
