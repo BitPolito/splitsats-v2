@@ -1,61 +1,44 @@
 import React from 'react';
-import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { useTheme } from '@splitsats/ui';
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
+import { resolveTextStyle, Text, useTheme, type TextTone } from '@splitsats/ui';
 
 /** Small uppercase label above a card section. */
 export function SectionLabel({ children }: { children: React.ReactNode }) {
-  const { theme } = useTheme();
   return (
-    <Text
-      accessibilityRole="header"
-      style={{
-        fontFamily: theme.typography.fontFamilySans,
-        fontSize: 12,
-        fontWeight: '700',
-        textTransform: 'uppercase',
-        letterSpacing: 0.8,
-        color: theme.colors.textSecondary,
-      }}
-    >
+    <Text accessibilityRole="header" variant="label" tone="secondary">
       {children}
     </Text>
   );
 }
 
-/** Label / value row used in balance and review cards. */
+/**
+ * Label / value row used in balance and review cards. `kind` picks the type role: `amount`
+ * (tabular digits, default), `text` for words, `code` only for machine strings (txid, address).
+ */
 export function KeyValueRow({
   label,
   value,
   tone = 'default',
-  mono = true,
+  kind = 'amount',
 }: {
   label: string;
   value: string;
   tone?: 'default' | 'success' | 'muted' | 'warning';
-  mono?: boolean;
+  kind?: 'amount' | 'text' | 'code';
 }) {
-  const { theme } = useTheme();
-  const color =
-    tone === 'success'
-      ? theme.colors.success
-      : tone === 'warning'
-        ? theme.colors.warning
-        : tone === 'muted'
-          ? theme.colors.textSecondary
-          : theme.colors.textPrimary;
+  const textTone: TextTone =
+    tone === 'success' ? 'success' : tone === 'warning' ? 'warning' : tone === 'muted' ? 'secondary' : 'primary';
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-      <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>{label}</Text>
+      <Text variant="bodySmall" tone="secondary">
+        {label}
+      </Text>
       <Text
         numberOfLines={1}
-        style={{
-          flexShrink: 1,
-          textAlign: 'right',
-          fontFamily: mono ? theme.typography.fontFamilyMono : theme.typography.fontFamilySans,
-          fontSize: 13,
-          fontWeight: '700',
-          color,
-        }}
+        variant={kind === 'code' ? 'code' : kind === 'text' ? 'bodyStrong' : 'amount'}
+        tone={textTone}
+        align="right"
+        style={{ flexShrink: 1 }}
       >
         {value}
       </Text>
@@ -96,13 +79,7 @@ export function Segmented<T extends string>({
               paddingHorizontal: 8,
             }}
           >
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: '700',
-                color: active ? theme.colors.accentContrast : theme.colors.textSecondary,
-              }}
-            >
+            <Text variant="bodyStrong" tone={active ? 'accentContrast' : 'secondary'}>
               {o.label}
             </Text>
           </Pressable>
@@ -131,7 +108,8 @@ export function Field({
         {...input}
         {...(label ? { accessibilityLabel: label } : {})}
         style={{
-          minHeight: large ? 56 : 48,
+          ...resolveTextStyle(theme, large ? 'amountHero' : 'code'),
+          minHeight: large ? 60 : 48,
           paddingHorizontal: 12,
           paddingVertical: input.multiline ? 12 : 0,
           borderRadius: theme.radii.sm,
@@ -139,16 +117,13 @@ export function Field({
           borderColor: error ? theme.colors.danger : theme.colors.border,
           backgroundColor: theme.colors.surfaceMuted,
           color: theme.colors.textPrimary,
-          fontFamily: large ? theme.typography.fontFamilyDisplay : theme.typography.fontFamilyMono,
-          fontSize: large ? 24 : 13,
-          fontWeight: large ? '800' : '400',
           textAlignVertical: input.multiline ? 'top' : 'center',
         }}
       />
       {error ? (
-        <Text style={{ fontSize: 12, color: theme.colors.danger }}>{error}</Text>
+        <Text variant="caption" tone="danger">{error}</Text>
       ) : hint ? (
-        <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>{hint}</Text>
+        <Text variant="caption" tone="secondary">{hint}</Text>
       ) : null}
     </View>
   );
@@ -163,7 +138,7 @@ export function Pill({ label, tone = 'muted' }: { label: string; tone?: 'muted' 
     tone === 'warning' ? theme.colors.warningBg : tone === 'success' ? theme.colors.successBg : theme.colors.surfaceMuted;
   return (
     <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: theme.radii.full, backgroundColor: bg }}>
-      <Text style={{ fontSize: 11, fontWeight: '700', color: fg }}>{label}</Text>
+      <Text variant="captionStrong" style={{ color: fg }}>{label}</Text>
     </View>
   );
 }

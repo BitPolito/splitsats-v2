@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -23,6 +23,7 @@ import {
   ScreenTransition,
   StackScreenHeader,
   useTheme,
+  Text,
 } from '@splitsats/ui';
 import { KeyValueRow, Pill, SectionLabel } from '../../../components/WalletFormParts.js';
 
@@ -125,7 +126,7 @@ export default function RgbWalletScreen() {
           {rgb.phase === 'loading' ? (
             <View style={{ paddingVertical: 48, alignItems: 'center', gap: 12 }}>
               <ActivityIndicator color={theme.colors.accent} />
-              <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>Opening your wallet…</Text>
+              <Text variant="bodySmall" tone="secondary">Opening your wallet…</Text>
             </View>
           ) : null}
 
@@ -142,26 +143,18 @@ export default function RgbWalletScreen() {
             <>
               <Card>
                 <View style={{ gap: 10 }}>
-                  <Text
-                    accessibilityRole="header"
-                    style={{
-                      fontFamily: theme.typography.fontFamilyDisplay,
-                      fontSize: 20,
-                      fontWeight: '800',
-                      color: theme.colors.textPrimary,
-                    }}
-                  >
+                  <Text accessibilityRole="header" variant="title">
                     Hold USDT on Bitcoin, privately
                   </Text>
-                  <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary }}>
+                  <Text variant="body" tone="secondary">
                     RGB keeps stablecoins on your own Bitcoin outputs. Transfers go straight to the
                     person you pay; no exchange or custodian holds your funds.
                   </Text>
                   <View style={{ gap: 6, paddingTop: 4 }}>
-                    <Text style={{ fontSize: 13, color: theme.colors.textPrimary }}>
+                    <Text variant="bodySmall">
                       • First, set up your recovery phrase. One phrase backs up every wallet in SplitSats.
                     </Text>
-                    <Text style={{ fontSize: 13, color: theme.colors.textPrimary }}>
+                    <Text variant="bodySmall">
                       • You'll need a little BTC to pay network fees.
                     </Text>
                   </View>
@@ -217,23 +210,16 @@ export default function RgbWalletScreen() {
                     style={{ gap: 4 }}
                   >
                     <SectionLabel>{usdt ? 'USDT balance' : 'Balance'}</SectionLabel>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilyDisplay,
-                        fontSize: 32,
-                        fontWeight: '800',
-                        color: theme.colors.textPrimary,
-                      }}
-                    >
+                    <Text variant="amountHero">
                       {usdt ? formatRgbAmount(usdt.settled, usdt.precision, 'USDT') : formatSats(btcSpendable)}
                     </Text>
                     {usdt && usdt.pending > 0n ? (
-                      <Text style={{ fontSize: 13, color: theme.colors.success }}>
+                      <Text variant="bodySmall" tone="success">
                         + {formatRgbAmount(usdt.pending, usdt.precision, 'USDT')} on the way
                       </Text>
                     ) : null}
                     {usdt && rgb.usdtSending > 0n ? (
-                      <Text style={{ fontSize: 13, color: theme.colors.textSecondary }}>
+                      <Text variant="bodySmall" tone="secondary">
                         − {formatRgbAmount(rgb.usdtSending, usdt.precision, 'USDT')} sending
                       </Text>
                     ) : null}
@@ -249,7 +235,7 @@ export default function RgbWalletScreen() {
                     />
                   </View>
                   {!canSend ? (
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary, textAlign: 'center' }}>
+                    <Text variant="caption" tone="secondary" align="center">
                       Add funds to start sending.
                     </Text>
                   ) : null}
@@ -274,7 +260,7 @@ export default function RgbWalletScreen() {
                       {rgb.otherAssets.map((a) => (
                         <View key={a.contractId} style={{ gap: 4 }}>
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                            <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
+                            <Text variant="bodyStrong" style={{ flex: 1 }}>
                               {a.name}
                             </Text>
                             {!a.verified ? <Pill label="Unverified" tone="warning" /> : null}
@@ -285,7 +271,7 @@ export default function RgbWalletScreen() {
                           />
                         </View>
                       ))}
-                      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary }}>
+                      <Text variant="caption" tone="secondary">
                         Anyone can create an RGB asset with any name. Only assets without the
                         "Unverified" label are ones SplitSats recognizes.
                       </Text>
@@ -298,10 +284,10 @@ export default function RgbWalletScreen() {
                 <View style={{ gap: 10 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
                     <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
+                      <Text variant="bodyStrong">
                         Fee balance: {formatSats(btcSpendable)}
                       </Text>
-                      <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                      <Text variant="caption" tone="secondary">
                         {btcPending > 0n
                           ? `+ ${formatSats(btcPending)} confirming`
                           : 'Bitcoin used to pay network fees'}
@@ -320,7 +306,7 @@ export default function RgbWalletScreen() {
                     onPress={() => setShowDetails((v) => !v)}
                     style={{ minHeight: 44, justifyContent: 'center' }}
                   >
-                    <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.accent }}>
+                    <Text variant="bodyStrong" tone="accent">
                       {showDetails ? 'Hide advanced' : 'Advanced'}
                     </Text>
                   </Pressable>
@@ -333,7 +319,7 @@ export default function RgbWalletScreen() {
                         value={`${freeSlots}`}
                         tone={freeSlots === 0 && hasAnyFunds ? 'warning' : 'muted'}
                       />
-                      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary }}>
+                      <Text variant="caption" tone="secondary">
                         Receiving works either way. With private slots ready, senders don't need to add
                         extra Bitcoin and your receive address stays hidden.
                       </Text>
@@ -345,12 +331,12 @@ export default function RgbWalletScreen() {
                         onPress={() => void run('utxos', () => rgb.prepareUtxos())}
                       />
                       {btcSpendable < MIN_PREP_SATS ? (
-                        <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                        <Text variant="caption" tone="secondary">
                           Needs at least {formatSats(MIN_PREP_SATS)} in your fee balance.
                         </Text>
                       ) : null}
-                      <KeyValueRow label="Indexer" value={rgb.controller?.endpoints.indexer ?? '—'} tone="muted" />
-                      <KeyValueRow label="Transfer relay" value={rgb.controller?.endpoints.proxy ?? '—'} tone="muted" />
+                      <KeyValueRow label="Indexer" value={rgb.controller?.endpoints.indexer ?? '—'} tone="muted" kind="code" />
+                      <KeyValueRow label="Transfer relay" value={rgb.controller?.endpoints.proxy ?? '—'} tone="muted" kind="code" />
                     </View>
                   ) : null}
                 </View>
@@ -385,7 +371,7 @@ export default function RgbWalletScreen() {
                         borderTopColor: theme.colors.border,
                       }}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.accent }}>
+                      <Text variant="bodyStrong" tone="accent">
                         {showOldInvoices ? 'Hide' : 'Show'} unpaid invoices ({staleInvoices.length})
                       </Text>
                     </Pressable>
@@ -414,7 +400,7 @@ export default function RgbWalletScreen() {
           title={confirmCancel?.direction === 'incoming' ? 'Cancel this invoice?' : 'Cancel this payment?'}
           onClose={() => setConfirmCancel(null)}
         >
-          <Text style={{ fontSize: 14, lineHeight: 20, color: theme.colors.textSecondary }}>
+          <Text variant="body" tone="secondary">
             {confirmCancel?.direction === 'incoming'
               ? 'Anyone who tries to pay it afterwards will see the payment fail.'
               : 'The recipient has not accepted it yet. Cancelling returns the funds to your balance.'}
@@ -480,22 +466,15 @@ function TransferRow({
         style={{ gap: 6 }}
       >
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
-          <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
+          <Text variant="bodyStrong">
             {incoming ? 'Receive' : 'Send'}
             {ticker ? ` ${ticker}` : ''}
           </Text>
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilyMono,
-              fontSize: 13,
-              fontWeight: '700',
-              color: incoming && row.status === 'Settled' ? theme.colors.success : theme.colors.textPrimary,
-            }}
-          >
+          <Text variant="amount" tone={incoming && row.status === 'Settled' ? 'success' : 'primary'}>
             {amount}
           </Text>
         </View>
-        <Text style={{ fontSize: 12, color: statusColor }}>
+        <Text variant="caption" style={{ color: statusColor }}>
           {status} · {when}
         </Text>
       </View>
@@ -507,7 +486,7 @@ function TransferRow({
           disabled={cancelling}
           style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignSelf: 'flex-end', marginTop: -8 }}
         >
-          <Text style={{ fontSize: 12, fontWeight: '700', color: theme.colors.danger }}>
+          <Text variant="captionStrong" tone="danger">
             {cancelling ? 'Cancelling…' : 'Cancel'}
           </Text>
         </Pressable>

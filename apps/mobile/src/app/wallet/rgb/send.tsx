@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +23,7 @@ import {
   ScreenTransition,
   StackScreenHeader,
   useTheme,
+  Text,
 } from '@splitsats/ui';
 import { CopyShareActions } from '../../../components/CopyShareActions.js';
 import { Field, KeyValueRow, Pill, SectionLabel } from '../../../components/WalletFormParts.js';
@@ -181,17 +182,14 @@ export default function RgbSendScreen() {
           ) : result ? (
             <Card>
               <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-                <Text
-                  accessibilityRole="header"
-                  style={{ fontSize: 22, fontWeight: '800', color: theme.colors.success }}
-                >
+                <Text accessibilityRole="header" variant="title" tone="success" align="center">
                   {result.label} sent
                 </Text>
-                <Text style={{ fontSize: 13, lineHeight: 19, color: theme.colors.textSecondary, textAlign: 'center' }}>
+                <Text variant="bodySmall" tone="secondary" align="center">
                   It's on its way. It settles when the Bitcoin transaction confirms, usually in 10 to 60
                   minutes.
                 </Text>
-                <KeyValueRow label="Transaction" value={middleTruncate(result.txid, 10, 10)} tone="muted" />
+                <KeyValueRow label="Transaction" value={middleTruncate(result.txid, 10, 10)} tone="muted" kind="code" />
                 <CopyShareActions value={result.txid} copyLabel="Copy Transaction ID" />
                 <Button label="Done" variant="ghost" fullWidth onPress={() => router.back()} />
               </View>
@@ -208,7 +206,7 @@ export default function RgbSendScreen() {
                       onPress={() => void paste()}
                       style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' }}
                     >
-                      <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.accent }}>Paste</Text>
+                      <Text variant="bodyStrong" tone="accent">Paste</Text>
                     </Pressable>
                   </View>
                   <Field
@@ -223,7 +221,7 @@ export default function RgbSendScreen() {
                   {checking ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <ActivityIndicator size="small" color={theme.colors.accent} />
-                      <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>Checking…</Text>
+                      <Text variant="caption" tone="secondary">Checking…</Text>
                     </View>
                   ) : null}
                 </View>
@@ -244,20 +242,20 @@ export default function RgbSendScreen() {
                       <SectionLabel>RGB invoice</SectionLabel>
                       {asset && !asset.verified ? <Pill label="Unverified asset" tone="warning" /> : null}
                     </View>
-                    {asset ? <KeyValueRow label="Asset" value={asset.name} mono={false} /> : null}
+                    {asset ? <KeyValueRow label="Asset" value={asset.name} kind="text" /> : null}
                     {fixedAmount !== null ? (
                       <KeyValueRow label="Amount requested" value={formatted(fixedAmount)} />
                     ) : null}
                     {formatExpiry(invoice.expiresAt) ? (
-                      <KeyValueRow label="Invoice" value={formatExpiry(invoice.expiresAt)!} mono={false} tone="muted" />
+                      <KeyValueRow label="Invoice" value={formatExpiry(invoice.expiresAt)!} kind="text" tone="muted" />
                     ) : null}
                     {unknownInvoiceAsset ? (
-                      <Text style={{ fontSize: 12, color: theme.colors.danger }}>
+                      <Text variant="caption" tone="danger">
                         This invoice asks for an asset you don't hold.
                       </Text>
                     ) : null}
                     {fixedAmount !== null && amountError ? (
-                      <Text style={{ fontSize: 12, color: theme.colors.danger }}>{amountError}</Text>
+                      <Text variant="caption" tone="danger">{amountError}</Text>
                     ) : null}
                   </View>
                 </Card>
@@ -290,11 +288,11 @@ export default function RgbSendScreen() {
                               gap: 8,
                             }}
                           >
-                            <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
+                            <Text variant="bodyStrong" style={{ flex: 1 }}>
                               {a.name}
                             </Text>
                             {!a.verified ? <Pill label="Unverified" tone="warning" /> : null}
-                            <Text style={{ fontFamily: theme.typography.fontFamilyMono, fontSize: 12, color: theme.colors.textSecondary }}>
+                            <Text variant="amount" tone="secondary">
                               {formatRgbAmount(a.spendable, a.precision, a.ticker)}
                             </Text>
                           </Pressable>
@@ -317,7 +315,7 @@ export default function RgbSendScreen() {
                           onPress={() => setAmountInput(formatRgbAmount(spendable, precision).replace(/,/g, ''))}
                           style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' }}
                         >
-                          <Text style={{ fontSize: 13, fontWeight: '700', color: theme.colors.accent }}>Max</Text>
+                          <Text variant="bodyStrong" tone="accent">Max</Text>
                         </Pressable>
                       ) : null}
                     </View>
@@ -330,7 +328,7 @@ export default function RgbSendScreen() {
                       large
                       error={amountError}
                     />
-                    <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                    <Text variant="caption" tone="secondary">
                       Available: {formatted(spendable)}
                     </Text>
                   </View>
@@ -346,7 +344,7 @@ export default function RgbSendScreen() {
                 onPress={() => void review()}
               />
               {!ready && preview === null && destination.trim() === '' ? (
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary, textAlign: 'center' }}>
+                <Text variant="caption" tone="secondary" align="center">
                   Paste an invoice or address to continue.
                 </Text>
               ) : null}
@@ -367,7 +365,7 @@ export default function RgbSendScreen() {
             <>
               <Card muted>
                 <View style={{ gap: 10 }}>
-                  <KeyValueRow label="To" value={middleTruncate(destination.trim(), 12, 8)} tone="muted" />
+                  <KeyValueRow label="To" value={middleTruncate(destination.trim(), 12, 8)} tone="muted" kind="code" />
                   <KeyValueRow label="Amount" value={amount !== null ? formatted(amount) : '—'} />
                   <KeyValueRow label="Network fee" value={`~${formatSats(estimate.feeSats)}`} />
                   {estimate.witnessSats > 0n ? (
@@ -386,7 +384,7 @@ export default function RgbSendScreen() {
                 </View>
               </Card>
               {estimate.witnessSats > 0n ? (
-                <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary }}>
+                <Text variant="caption" tone="secondary">
                   This invoice asks you to include a little Bitcoin so the recipient can hold the asset.
                 </Text>
               ) : null}

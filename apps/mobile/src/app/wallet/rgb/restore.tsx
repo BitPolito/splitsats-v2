@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRgbWallet } from '@splitsats/app-state';
-import { Button, Card, HealthBanner, ScreenTransition, StackScreenHeader, useTheme } from '@splitsats/ui';
+import { Button, Card, HealthBanner, ScreenTransition, StackScreenHeader, Text, useTheme } from '@splitsats/ui';
 import { Field } from '../../../components/WalletFormParts.js';
 
 function splitWords(input: string): string[] {
@@ -76,7 +76,7 @@ export default function RgbRestoreScreen() {
                 hint={hint}
                 error={fieldError}
               />
-              <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary }}>
+              <Text variant="caption" tone="secondary">
                 Type the words in order, separated by spaces. Never share them: anyone with these words
                 controls your funds.
               </Text>

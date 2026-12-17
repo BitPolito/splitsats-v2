@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -18,6 +18,7 @@ import {
   ScreenTransition,
   StackScreenHeader,
   useTheme,
+  Text,
 } from '@splitsats/ui';
 import { CopyShareActions } from '../../../components/CopyShareActions.js';
 import { Field, Segmented } from '../../../components/WalletFormParts.js';
@@ -134,7 +135,7 @@ export default function RgbReceiveScreen() {
                       hint="Leave empty to let the sender choose."
                     />
                     {!usdt ? (
-                      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary }}>
+                      <Text variant="caption" tone="secondary">
                         This invoice accepts any RGB asset. Check what arrived before treating it as USDT.
                       </Text>
                     ) : null}
@@ -152,14 +153,7 @@ export default function RgbReceiveScreen() {
                 <Card>
                   <View style={{ alignItems: 'center', gap: 14 }}>
                     {mode === 'asset' && invoice ? (
-                      <Text
-                        style={{
-                          fontFamily: theme.typography.fontFamilyDisplay,
-                          fontSize: 20,
-                          fontWeight: '800',
-                          color: theme.colors.textPrimary,
-                        }}
-                      >
+                      <Text variant="amountHero">
                         {invoice.amount !== null
                           ? formatRgbAmount(invoice.amount, precision, usdt ? 'USDT' : undefined)
                           : 'Any amount'}
@@ -172,26 +166,24 @@ export default function RgbReceiveScreen() {
                     />
                     <Text
                       selectable
+                      variant="code"
+                      tone="secondary"
                       style={{
                         width: '100%',
                         padding: 12,
                         borderRadius: theme.radii.sm,
                         backgroundColor: theme.colors.surfaceMuted,
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        lineHeight: 17,
-                        color: theme.colors.textSecondary,
                       }}
                     >
                       {shareValue}
                     </Text>
                     {mode === 'asset' ? (
-                      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary, textAlign: 'center' }}>
+                      <Text variant="caption" tone="secondary" align="center">
                         {expiry ? `${expiry}. ` : ''}Each invoice works once. Keep the app open or come
                         back later to see the payment confirm.
                       </Text>
                     ) : (
-                      <Text style={{ fontSize: 12, lineHeight: 17, color: theme.colors.textSecondary, textAlign: 'center' }}>
+                      <Text variant="caption" tone="secondary" align="center">
                         Send only Bitcoin on {rgb.controller?.network} to this address. It pays fees for
                         RGB transfers.
                       </Text>
