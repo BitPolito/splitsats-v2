@@ -13,6 +13,8 @@ import {
   resolveOnboardingPick,
   sanitizeWalletPick,
 } from './wallet-selection.js';
+import { applySparkOverview, type SparkWalletController } from './spark-wallet.js';
+import { useSparkRuntime, type SparkRuntime } from './spark-runtime.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -29,6 +31,8 @@ export interface SplitSatsStoreValue {
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
+  /** Live Spark wallet runtime (phase `unavailable` when no controller was injected). */
+  spark: SparkRuntime;
 }
 
 const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
@@ -41,6 +45,8 @@ export interface SplitSatsStateProviderProps {
    * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
    */
   availableProtocols?: readonly ProtocolId[];
+  /** Spark wallet implementation injected by the composition root (apps/mobile). */
+  sparkWallet?: SparkWalletController;
   children: React.ReactNode;
 }
 
@@ -51,6 +57,7 @@ export interface SplitSatsStateProviderProps {
 export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
+  sparkWallet,
   children,
 }: SplitSatsStateProviderProps) {
   const [snapshot, setSnapshot] = useState<AppStateSnapshot>(() => {
@@ -255,6 +262,25 @@ export function SplitSatsStateProvider({
     [snapshot.walletSelection, snapshot.wallets]
   );
 
+  const sparkEndpoint = sparkWallet?.endpoint ?? 'Not configured';
+  const spark = useSparkRuntime(sparkWallet, {
+    onOverview: (overview) => {
+      setSnapshot((prev) => ({
+        ...prev,
+        wallets: prev.wallets.map((w) =>
+          w.protocol === 'spark' ? applySparkOverview(w, overview, sparkEndpoint) : w
+        ),
+      }));
+    },
+    onRecoveryWords: (words, backedUp) => {
+      setSnapshot((prev) => ({
+        ...prev,
+        recoveryWords: words,
+        preferences: { ...prev.preferences, seedBackedUp: backedUp },
+      }));
+    },
+  });
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -269,6 +295,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      spark,
     }),
     [
       snapshot,
@@ -283,6 +310,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      spark,
     ]
   );
 

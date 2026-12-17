@@ -177,7 +177,7 @@ export function BottomSheet({
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ fontSize: 15, fontWeight: '700', color: theme.colors.textSecondary }}>
+              <Text style={{ fontFamily: theme.typography.fontFamilyDisplay, fontSize: 15, fontWeight: '700', color: theme.colors.textSecondary }}>
                 ✕
               </Text>
             </Pressable>

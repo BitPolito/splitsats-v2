@@ -4,3 +4,16 @@ packages:
 
 # Required for Expo / React Native Metro bundler inside a pnpm monorepo
 nodeLinker: hoisted
+
+# One copy of each React/native-view package, at the versions Expo 53 supports. The renderer in
+# React Native 0.79 requires exactly React 19.0.0, and native JS must match the linked pod.
+overrides:
+  react: 19.0.0
+  react-dom: 19.0.0
+  react-native: 0.79.6
+  react-native-svg: 15.11.2
+  "@types/react": ~19.0.10
+
+# protobufjs (via the Spark SDK) has a postinstall that only prints a version notice.
+allowBuilds:
+  protobufjs: false

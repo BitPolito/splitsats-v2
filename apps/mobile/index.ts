@@ -7,4 +7,8 @@
  * 3. Expo Router entry
  */
 
+// Keep this first: later imports may read `crypto` while they load.
+import './src/polyfills';
+import 'expo-router/entry';
+
 export const MOBILE_SHELL_VERSION = '0.0.1';

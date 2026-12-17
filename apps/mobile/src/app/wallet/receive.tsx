@@ -142,7 +142,16 @@ export default function ReceiveQrScreen() {
                   })}
                 </View>
 
-                {receiveAddress ? (
+                {activeProtocol === 'spark' ? (
+                  <View style={{ width: '100%' }}>
+                    <EmptyState
+                      title="Receive with Spark"
+                      subtitle="Get a Spark address, a Lightning invoice or a Bitcoin address."
+                      actionLabel="Open Spark"
+                      onPressAction={() => router.replace('/wallet/spark/receive')}
+                    />
+                  </View>
+                ) : receiveAddress ? (
                   <>
                     <View
                       style={{
