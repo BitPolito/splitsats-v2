@@ -24,7 +24,7 @@ export interface TextProps extends RNTextProps {
 const TONE_TO_COLOR: Record<TextTone, keyof ThemeContract['colors']> = {
   primary: 'textPrimary',
   secondary: 'textSecondary',
-  accent: 'accent',
+  accent: 'accentText',
   accentContrast: 'accentContrast',
   success: 'success',
   warning: 'warning',

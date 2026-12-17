@@ -35,7 +35,7 @@ export function Button({
     },
     secondary: {
       bg: theme.colors.surfaceElevated,
-      fg: theme.colors.accent,
+      fg: theme.colors.accentText,
     },
     ghost: {
       bg: theme.colors.surface,

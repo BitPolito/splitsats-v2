@@ -31,6 +31,10 @@ export interface ThemeShadow {
 export interface ThemeContract {
   id: string;
   name: string;
+  /** Compact name for pickers and summary rows (e.g. "PoliTo Light"). */
+  shortName: string;
+  /** Two-to-four word flavour line shown under the theme preview. */
+  tagline: string;
   description: string;
   mode: 'light' | 'dark';
   colors: {
@@ -41,6 +45,8 @@ export interface ThemeContract {
     textPrimary: string;
     textSecondary: string;
     accent: string;
+    /** Accent for text and icons on surfaces; must reach 4.5:1 on surface, surfaceElevated and background. */
+    accentText: string;
     accentSecondary: string;
     accentContrast: string;
     brandMarkBg: string;

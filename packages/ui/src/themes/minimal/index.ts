@@ -4,6 +4,8 @@ import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography
 export const minimalLightTheme: ThemeContract = {
   id: 'minimal-light',
   name: 'Minimal Monochrome',
+  shortName: 'Minimal',
+  tagline: 'Neutral monochrome',
   description: 'Clean neutral monochrome light theme with sharp architectural radii',
   mode: 'light',
   colors: {
@@ -14,6 +16,7 @@ export const minimalLightTheme: ThemeContract = {
     textPrimary: '#09090B',
     textSecondary: '#52525B',
     accent: '#18181B',
+    accentText: '#18181B',
     accentSecondary: '#27272A',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#18181B',

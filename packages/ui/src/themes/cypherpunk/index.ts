@@ -11,6 +11,8 @@ import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography
 export const cypherpunkTheme: ThemeContract = {
   id: 'cypherpunk',
   name: 'Cypherpunk Terminal',
+  shortName: 'Cypherpunk',
+  tagline: 'Phosphor terminal',
   description: 'Stealth phosphor PGP hardware terminal with CRT scanlines & HUD corner reticles',
   mode: 'dark',
   colors: {
@@ -21,6 +23,7 @@ export const cypherpunkTheme: ThemeContract = {
     textPrimary: '#E8F1EC',
     textSecondary: '#738C7E',
     accent: '#00E676',
+    accentText: '#00E676',
     accentSecondary: '#00C853',
     accentContrast: '#04120A',
     brandMarkBg: '#0B100D',

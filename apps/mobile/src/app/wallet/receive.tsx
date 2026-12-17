@@ -132,7 +132,7 @@ export default function ReceiveQrScreen() {
                           variant="captionStrong"
                           style={{
                             textTransform: 'capitalize',
-                            color: active ? theme.colors.accent : theme.colors.textSecondary,
+                            color: active ? theme.colors.accentText : theme.colors.textSecondary,
                           }}
                         >
                           {p === 'rgb' ? 'RGB20' : p}

@@ -11,6 +11,8 @@ import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography
 export const politoDotMatrixLightTheme: ThemeContract = {
   id: 'polito-dotmatrix-light',
   name: 'PoliTo Dot-Matrix Light',
+  shortName: 'PoliTo Light',
+  tagline: 'Cobalt, dot-matrix',
   description: 'Modern BitPolito cobalt & alabaster light theme with subtle dot-matrix accents',
   mode: 'light',
   colors: {
@@ -21,6 +23,7 @@ export const politoDotMatrixLightTheme: ThemeContract = {
     textPrimary: '#0F172A',
     textSecondary: '#526076', // WCAG AA ~5.9:1 on #F7F8FC
     accent: '#001CE0', // Official BitPolito cobalt
+    accentText: '#001CE0',
     accentSecondary: '#1F3DFF',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#001CE0',
