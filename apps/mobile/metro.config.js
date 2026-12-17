@@ -17,7 +17,17 @@ config.resolver.unstable_enablePackageExports = true;
 
 // Resolve TypeScript ESM-style `.js` imports (e.g. `./Card.js` -> `./Card.tsx` / `./Card.ts`).
 const defaultResolveRequest = config.resolver.resolveRequest;
+// Opt-in: run the labelled in-memory RGB simulator on iOS when the native SDK is not linked
+// (see react-native.config.js). No keys or real funds are involved.
+const simulatedRgb = process.env.EXPO_PUBLIC_RGB_SIMULATED === '1';
+
 config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (simulatedRgb && platform === 'ios' && moduleName === './rgb-engine.js') {
+    return {
+      type: 'sourceFile',
+      filePath: path.resolve(projectRoot, 'src/wallets/rgb-engine.ts'),
+    };
+  }
   if (moduleName.startsWith('.') && moduleName.endsWith('.js')) {
     const base = moduleName.slice(0, -3);
     for (const ext of ['.tsx', '.ts', '.jsx', '.js']) {
