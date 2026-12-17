@@ -133,10 +133,6 @@ export interface SdkWallet<Leaf extends SdkLeaf = SdkLeaf> {
   resolveSendOutcome(
     transferId: string
   ): Promise<{ kind: 'committed' | 'idInUse'; transfer: SdkTransfer } | { kind: 'notSent' | 'unknown' }>;
-  getUtxosForIdentity(params: {
-    includePending?: boolean;
-    excludeClaimed?: boolean;
-  }): Promise<{ utxos: { txid: string; vout: number; isConfirmed: boolean }[] }>;
   getClaimStaticDepositQuote(
     transactionId: string,
     outputIndex?: number
@@ -167,6 +163,8 @@ export interface SdkSparkEngineOptions<Leaf extends SdkLeaf> {
   };
   /** Pre-signed node transactions from the root deposit down to the leaf. */
   exitChain: (leaf: Leaf) => Promise<{ nodeTx: Uint8Array }[]>;
+  /** Unclaimed deposits, pending ones included. The SDK's own method leaves out the amount. */
+  listDeposits: () => Promise<{ txid: string; vout: number; isConfirmed: boolean; amountSats: number }[]>;
   fastExitSpeed: unknown;
   errors: {
     /** Raised before anything is sent: bad input, not enough balance, fee over the limit. */
@@ -465,10 +463,11 @@ export function createSdkSparkEngine<Leaf extends SdkLeaf>(options: SdkSparkEngi
 
     listDeposits: () =>
       read(async () =>
-        (await sdk().getUtxosForIdentity({ includePending: true, excludeClaimed: true })).utxos.map((u) => ({
+        (await options.listDeposits()).map((u) => ({
           txid: u.txid,
           vout: u.vout,
           confirmed: u.isConfirmed,
+          amountSats: u.amountSats > 0 ? fromSdkSats(u.amountSats) : null,
         }))
       ),
     quoteDeposit: ({ txid, vout }) =>

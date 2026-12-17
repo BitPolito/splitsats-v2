@@ -20,6 +20,7 @@ type ControllerActions = Pick<
   | 'claimDeposit'
   | 'previewDestination'
   | 'estimateSend'
+  | 'estimateMax'
   | 'send'
   | 'retryPayment'
   | 'dismissPayment'
@@ -146,6 +147,7 @@ export function useSparkRuntime(
       claimDeposit: (o) => thenRefresh(() => need().claimDeposit(o)),
       previewDestination: (d) => need().previewDestination(d),
       estimateSend: (p) => need().estimateSend(p),
+      estimateMax: (d) => need().estimateMax(d),
       send: (p) => thenRefresh(() => need().send(p)),
       retryPayment: (id) => thenRefresh(() => need().retryPayment(id)),
       dismissPayment: (id) => thenRefresh(() => need().dismissPayment(id)),

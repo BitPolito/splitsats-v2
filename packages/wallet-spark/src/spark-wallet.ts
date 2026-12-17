@@ -651,6 +651,19 @@ export class SparkWallet implements WalletProtocol {
     return estimate;
   }
 
+  /** Largest amount this destination can be paid with the fee included; 0 when the fee is too high. */
+  async estimateMax(params: { destination: string }): Promise<bigint> {
+    const { available } = await this.call(() => this.require().engine.getBalance());
+    if (available === 0n) return 0n;
+    const { destination } = this.resolve({ ...params, amountSats: available });
+    const full = await this.estimateFor(destination, available);
+    const amount = available - full.feeSats;
+    if (amount <= 0n) return 0n;
+    // The fee can depend on the amount, so check it again for the smaller one.
+    const { enough, totalSats } = await this.estimateFor(destination, amount);
+    return enough ? amount : amount > totalSats - available ? amount - (totalSats - available) : 0n;
+  }
+
   /**
    * Pays a Spark address or invoice, a Lightning invoice, or a Bitcoin address. `maxFeeSats` is the
    * fee the user agreed to; the send is refused when the fee has gone up since.

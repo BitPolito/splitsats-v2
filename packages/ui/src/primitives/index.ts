@@ -3,6 +3,7 @@ export * from './SettingsRow.js';
 export * from './SegmentedControl.js';
 export * from './Card.js';
 export * from './Button.js';
+export * from './TextButton.js';
 export * from './ScreenHeader.js';
 export * from './BottomSheet.js';
 export * from './FloatingDock.js';

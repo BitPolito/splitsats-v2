@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   formatSats,
+  formatSatsInput,
   formatTimeLeft,
   parseSatsInput,
   shortenMiddle,
@@ -37,6 +38,12 @@ const HELP: Record<Rail, string> = {
   lightning: 'From any Lightning wallet. Lightning needs an amount first.',
   bitcoin:
     'From any Bitcoin wallet. Wait for confirmations, then claim the deposit in your Spark wallet. A fee is taken when you claim.',
+};
+
+const QR_LABEL: Record<Rail, string> = {
+  spark: 'Spark address QR code',
+  lightning: 'Lightning invoice QR code',
+  bitcoin: 'Bitcoin address QR code',
 };
 
 /** Receive with a Spark address or request, a Lightning invoice, or a Bitcoin deposit address. */
@@ -159,7 +166,7 @@ export default function SparkReceiveScreen() {
                       <Field
                         label="Amount (sats)"
                         value={amountInput}
-                        onChangeText={setAmountInput}
+                        onChangeText={(text) => setAmountInput(formatSatsInput(text))}
                         keyboardType="number-pad"
                         placeholder="0"
                         large
@@ -191,7 +198,7 @@ export default function SparkReceiveScreen() {
                         {formatSats(invoice.amountSats)}
                       </Text>
                     ) : null}
-                    <QrCode value={code} accessibilityLabel={`${rail} payment QR code`} />
+                    <QrCode value={code} accessibilityLabel={QR_LABEL[rail]} />
                     <Text variant="code" tone="secondary" align="center">
                       {shortenMiddle(code, 14, 12)}
                     </Text>

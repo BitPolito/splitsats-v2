@@ -372,7 +372,7 @@ export function createSimulatedSparkEngine(network: SimulatedSparkNetwork, ctx: 
 
     async listDeposits() {
       online();
-      return account.deposits.map(({ txid, vout, confirmed }) => ({ txid, vout, confirmed }));
+      return account.deposits.map((d) => ({ ...d }));
     },
     async quoteDeposit({ txid, vout }) {
       online();

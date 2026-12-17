@@ -3,8 +3,10 @@ import { createEmptyAppSnapshot } from '../defaults.js';
 import {
   applySparkOverview,
   describeSparkTransfer,
+  formatSatsInput,
   formatSparkTokenAmount,
   formatTimeLeft,
+  isHighFee,
   isUnresolvedSendError,
   parseSatsInput,
   shortenMiddle,
@@ -17,6 +19,15 @@ describe('spark view helpers', () => {
     expect(parseSatsInput('1,000')).toBe(1000n);
     expect(parseSatsInput(' 21 ')).toBe(21n);
     for (const bad of ['', '0', '1.5', '-1', '1,00', 'abc']) expect(parseSatsInput(bad)).toBeNull();
+  });
+
+  it('groups digits while typing and flags high fees', () => {
+    expect(formatSatsInput('1234')).toBe('1,234');
+    expect(formatSatsInput('1,23')).toBe('123');
+    expect(formatSatsInput('12a')).toBe('12a');
+    expect(formatSatsInput('')).toBe('');
+    expect(isHighFee({ amountSats: 5_000n, feeSats: 500n })).toBe(true);
+    expect(isHighFee({ amountSats: 10_000n, feeSats: 500n })).toBe(false);
   });
 
   it('describes transfers from the user side', () => {

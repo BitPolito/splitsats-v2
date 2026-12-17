@@ -145,6 +145,7 @@ export function createSparkController(): SparkWalletController {
       return toPreview(need(), need().inspectDestination(destination), network);
     },
     estimateSend: (params) => need().estimateSend(params),
+    estimateMax: (destination) => need().estimateMax({ destination }),
     send: (params) => need().send(params),
     async retryPayment(id) {
       await need().retryPayment(id);

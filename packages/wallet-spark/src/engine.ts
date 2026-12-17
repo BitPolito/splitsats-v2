@@ -53,6 +53,8 @@ export interface SparkEngineDeposit {
   txid: string;
   vout: number;
   confirmed: boolean;
+  /** On-chain value, before the provider's claim fee. Null when the operators did not report it. */
+  amountSats: bigint | null;
 }
 
 export interface SparkDepositQuote {

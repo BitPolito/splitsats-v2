@@ -7,7 +7,7 @@
  */
 
 import type { AssetId } from '@splitsats/wallet-contract';
-import { formatSats } from './formatting.js';
+import { formatBigIntGrouped, formatSats } from './formatting.js';
 import type { WalletProtocolItem } from './types.js';
 
 export type SparkNetworkName = 'mainnet' | 'regtest';
@@ -40,6 +40,8 @@ export interface SparkDepositRow {
   txid: string;
   vout: number;
   confirmed: boolean;
+  /** On-chain value before the claim fee; null when unknown. */
+  amountSats: bigint | null;
 }
 
 export interface SparkDepositOffer {
@@ -139,6 +141,8 @@ export interface SparkWalletController {
   claimDeposit(offer: SparkDepositOffer): Promise<void>;
   previewDestination(destination: string): Promise<SparkDestinationPreview>;
   estimateSend(params: SparkSendParams): Promise<SparkSendQuote>;
+  /** Largest amount the destination can be paid, fee included; 0 when the fee is too high. */
+  estimateMax(destination: string): Promise<bigint>;
   send(params: SparkSendParams & { maxFeeSats: bigint }): Promise<SparkSendOutcome>;
   retryPayment(id: string): Promise<void>;
   dismissPayment(id: string): Promise<void>;
@@ -154,6 +158,17 @@ export function parseSatsInput(input: string): bigint | null {
   if (!/^(\d+|\d{1,3}([ ,]\d{3})+)$/.test(cleaned)) return null;
   const value = BigInt(cleaned.replace(/[ ,]/g, ''));
   return value > 0n ? value : null;
+}
+
+/** Groups digits while the user types ("1234" -> "1,234"); leaves anything else alone. */
+export function formatSatsInput(input: string): string {
+  const digits = input.replace(/,/g, '');
+  return /^\d+$/.test(digits) ? formatBigIntGrouped(BigInt(digits)) : input;
+}
+
+/** A fee above 5% of the amount is worth a second look. */
+export function isHighFee(quote: Pick<SparkSendQuote, 'amountSats' | 'feeSats'>): boolean {
+  return quote.feeSats * 20n > quote.amountSats;
 }
 
 /** True when a failed send may still have gone through, so paying again could pay twice. */
@@ -216,7 +231,7 @@ export function applySparkOverview(
 ): WalletProtocolItem {
   return {
     ...item,
-    subtitle: overview.network === 'mainnet' ? 'Instant BTC' : `Instant BTC · ${overview.network}`,
+    subtitle: overview.network === 'mainnet' ? 'Instant BTC' : 'Instant BTC · Test network',
     primaryConfirmed: overview.btc.owned,
     primaryPending: overview.btc.incoming,
     primarySpendable: overview.btc.available,

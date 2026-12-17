@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -23,6 +23,7 @@ import {
   ScreenTransition,
   StackScreenHeader,
   Text,
+  TextButton,
   useTheme,
 } from '@splitsats/ui';
 import { KeyValueRow, Pill, SectionLabel } from '../../../components/WalletFormParts.js';
@@ -38,6 +39,7 @@ export default function SparkWalletScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [offer, setOffer] = useState<SparkDepositOffer | null>(null);
   const [checking, setChecking] = useState<SparkOpenPaymentRow | null>(null);
+  const [noticeSeen, setNoticeSeen] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const run = async <T,>(key: string, action: () => Promise<T>, then?: (result: T) => void) => {
@@ -59,6 +61,10 @@ export default function SparkWalletScreen() {
   const locked = (overview?.btc.owned ?? 0n) - available;
   const unknownPayments = (overview?.openPayments ?? []).filter((p) => p.state === 'unknown');
   const isEmpty = overview !== null && overview.btc.owned + incoming === 0n && overview.deposits.length === 0;
+
+  const offerDeposit = overview?.deposits.find(
+    (d) => d.txid === offer?.txid && d.vout === offer.vout
+  )?.amountSats;
 
   const subtitle =
     spark.controller === null
@@ -196,6 +202,16 @@ export default function SparkWalletScreen() {
                 />
               ) : null}
 
+              {overview.btc.owned > 0n && !noticeSeen ? (
+                <HealthBanner
+                  tone="info"
+                  title="Keep your 12 words at hand"
+                  subtitle="SplitSats doesn't save your wallet yet. After you close the app, you need your recovery phrase to open it again."
+                  actionLabel="Got It"
+                  onPressAction={() => setNoticeSeen(true)}
+                />
+              ) : null}
+
               <Card>
                 <View style={{ gap: 14 }}>
                   <View
@@ -259,10 +275,10 @@ export default function SparkWalletScreen() {
                           <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                             <View style={{ flex: 1, gap: 2 }}>
                               <Text variant="bodyStrong">
-                                {d.confirmed ? 'Ready to claim' : 'Waiting for confirmations'}
+                                {d.amountSats === null ? 'Bitcoin deposit' : formatSats(d.amountSats)}
                               </Text>
-                              <Text variant="code" tone="secondary">
-                                {shortenMiddle(d.txid, 8, 8)}
+                              <Text variant="caption" tone="secondary">
+                                {d.confirmed ? 'Ready to claim' : 'Waiting for confirmations'}
                               </Text>
                             </View>
                             {d.confirmed ? (
@@ -321,6 +337,7 @@ export default function SparkWalletScreen() {
                         <View
                           key={`${t.direction}-${t.id}`}
                           accessible
+                          accessibilityLabel={`${text.title}, ${formatSats(t.amountSats)}, ${text.status}, ${formatTimeAgo(t.createdAt)}`}
                           style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}
                         >
                           <View style={{ flex: 1, gap: 2 }}>
@@ -345,16 +362,11 @@ export default function SparkWalletScreen() {
               )}
 
               <Card>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded: showAdvanced }}
+                <TextButton
+                  label={showAdvanced ? 'Hide recovery details' : 'Recovery details'}
+                  expanded={showAdvanced}
                   onPress={() => setShowAdvanced((v) => !v)}
-                  style={{ minHeight: 44, justifyContent: 'center' }}
-                >
-                  <Text variant="bodyStrong" tone="accent">
-                    {showAdvanced ? 'Hide recovery details' : 'Recovery details'}
-                  </Text>
-                </Pressable>
+                />
                 {showAdvanced ? (
                   <View style={{ gap: 10, paddingTop: 6 }}>
                     <KeyValueRow
@@ -388,11 +400,27 @@ export default function SparkWalletScreen() {
           {offer ? (
             <>
               <Card muted>
-                <KeyValueRow label="You'll receive" value={formatSats(offer.creditSats)} />
+                <View style={{ gap: 10 }}>
+                  {offerDeposit != null ? (
+                    <>
+                      <KeyValueRow label="Deposit" value={formatSats(offerDeposit)} />
+                      <KeyValueRow label="Claim fee" value={formatSats(offerDeposit - offer.creditSats)} />
+                    </>
+                  ) : null}
+                  <KeyValueRow label="You'll receive" value={formatSats(offer.creditSats)} />
+                  <KeyValueRow
+                    label="Transaction"
+                    value={shortenMiddle(offer.txid, 8, 8)}
+                    kind="code"
+                    tone="muted"
+                  />
+                </View>
               </Card>
-              <Text variant="caption" tone="secondary">
-                This is what's left after the fee for moving the deposit into Spark.
-              </Text>
+              {offerDeposit == null ? (
+                <Text variant="caption" tone="secondary">
+                  This is what's left after the fee for moving the deposit into Spark.
+                </Text>
+              ) : null}
               <Button
                 label={busy === 'claim' ? 'Claiming…' : `Claim ${formatSats(offer.creditSats)}`}
                 fullWidth

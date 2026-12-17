@@ -28,6 +28,7 @@ async function engineWith(wallet: Partial<SdkWallet>) {
     open: async () => wallet as SdkWallet,
     newTransferId: () => 't1',
     decodeAddress: () => ({}),
+    listDeposits: async () => [{ txid: 'd', vout: 0, isConfirmed: true, amountSats: 0 }],
     exitChain: async () => [{ nodeTx: Uint8Array.of(1, 255) }],
     fastExitSpeed: 'FAST',
     errors: { validation: ValidationError, transferIdInUse: InUseError },
@@ -115,6 +116,11 @@ describe('createSdkSparkEngine', () => {
     expect(withdraw).toHaveBeenCalledWith(
       expect.objectContaining({ amountSats: 1000, feeAmountSats: 3, deductFeeFromWithdrawalAmount: false })
     );
+  });
+
+  it('reports a deposit without an amount as unknown, not as zero', async () => {
+    const engine = await engineWith({});
+    expect(await engine.listDeposits()).toEqual([{ txid: 'd', vout: 0, confirmed: true, amountSats: null }]);
   });
 
   it('hex-encodes the exit transactions', async () => {

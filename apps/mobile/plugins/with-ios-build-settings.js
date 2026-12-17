@@ -5,12 +5,25 @@
  * - Xcode 27 rejects pods that still declare a target below iOS 15 (e.g. RNSVGFilters at 12.4).
  * - fmt 11.0.2 (from React Native 0.79) does not compile as C++20 with Xcode 27's clang, so only
  *   that pod is built as C++17.
+ * - The Spark SDK pulls in gRPC-Swift, whose C pods need module maps to be used from Swift when
+ *   pods are static libraries. They are named one by one, so React Native's pods stay as they are.
  */
 const { withDangerousMod, withPodfileProperties, withXcodeProject } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
 const MARKER = '# with-ios-build-settings';
+
+const MODULAR_PODS = [
+  'CGRPCZlib',
+  'CNIOAtomics',
+  'CNIOBoringSSL',
+  'CNIOBoringSSLShims',
+  'CNIODarwin',
+  'CNIOHTTPParser',
+  'CNIOLinux',
+  'CNIOWindows',
+];
 
 module.exports = function withIosBuildSettings(config, { target }) {
   config = withPodfileProperties(config, (c) => {
@@ -47,7 +60,13 @@ module.exports = function withIosBuildSettings(config, { target }) {
       end
     end
 `;
-      fs.writeFileSync(podfile, source.replace(anchor, () => anchor + block));
+      const appTarget = /^target '[^']+' do\n/m;
+      if (!appTarget.test(source)) throw new Error('Podfile has no app target to extend');
+      const modular = MODULAR_PODS.map((pod) => `  pod '${pod}', :modular_headers => true\n`).join('');
+      fs.writeFileSync(
+        podfile,
+        source.replace(anchor, () => anchor + block).replace(appTarget, (line) => line + modular)
+      );
       return c;
     },
   ]);

@@ -66,7 +66,7 @@ export default function WalletTabScreen() {
       if (spark.phase === 'needs-setup') return 'Set up ›';
       if (spark.error) return '● Offline';
     }
-    return w.endpointUrl === 'Not configured' ? '● Ready' : '● Synced';
+    return w.endpointUrl === 'Not configured' ? 'Coming soon' : '● Synced';
   };
 
   return (
@@ -95,7 +95,7 @@ export default function WalletTabScreen() {
           <BalanceHeader
             eyebrow="Self-Custodial Total"
             primaryValue={formatBigIntGrouped(totals.totalBtcSats)}
-            primaryUnit="sats"
+            primaryUnit="sat"
             {...(usdtWalletTitles.length > 0
               ? {
                   subtitle: `+ ${formatMinorCurrency(totals.totalUsdtMinor, '', {
@@ -226,7 +226,7 @@ export default function WalletTabScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <ProtocolBadge protocol={selectedWallet.protocol} label={selectedWallet.title} />
                 <Text variant="captionStrong" tone="success">
-                  {selectedWallet.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
+                  {statusOf(selectedWallet)}
                 </Text>
               </View>
 

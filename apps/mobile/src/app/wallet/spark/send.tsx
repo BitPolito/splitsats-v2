@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   formatSats,
+  formatSatsInput,
   formatTimeLeft,
+  isHighFee,
   isUnresolvedSendError,
   parseSatsInput,
   shortenMiddle,
@@ -23,6 +25,7 @@ import {
   ScreenTransition,
   StackScreenHeader,
   Text,
+  TextButton,
   useTheme,
 } from '@splitsats/ui';
 import { CopyShareActions } from '../../../components/CopyShareActions.js';
@@ -42,6 +45,7 @@ export default function SparkSendScreen() {
   const [preview, setPreview] = useState<SparkDestinationPreview | null>(null);
   const [reviewing, setReviewing] = useState(false);
   const [quote, setQuote] = useState<SparkSendQuote | null>(null);
+  const [findingMax, setFindingMax] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unresolved, setUnresolved] = useState(false);
@@ -60,7 +64,7 @@ export default function SparkSendScreen() {
           if (cancelled) return;
           setPreview(next);
           if (next.kind === 'payable' && next.suggestedAmountSats !== null) {
-            setAmountInput(next.suggestedAmountSats.toString());
+            setAmountInput(formatSatsInput(next.suggestedAmountSats.toString()));
           }
         })
         .catch(() => !cancelled && setPreview({ kind: 'unknown', reason: 'Could not read this.' }));
@@ -79,7 +83,7 @@ export default function SparkSendScreen() {
     payable?.fixedAmountSats == null && amountInput.trim() !== '' && typed === null
       ? 'Enter a whole number of sats'
       : amount !== null && amount > available
-        ? `You have ${formatSats(available)}`
+        ? 'More than your balance'
         : null;
   const canReview = payable !== null && amount !== null && amountError === null;
 
@@ -111,6 +115,20 @@ export default function SparkSendScreen() {
     } finally {
       setSending(false);
       setReviewing(false);
+    }
+  };
+
+  const fillMax = async () => {
+    setFindingMax(true);
+    setError(null);
+    try {
+      const max = await spark.estimateMax(target);
+      if (max > 0n) setAmountInput(formatSatsInput(max.toString()));
+      else setError('The fee is higher than your balance.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not get a fee for this payment');
+    } finally {
+      setFindingMax(false);
     }
   };
 
@@ -159,6 +177,11 @@ export default function SparkSendScreen() {
                 <Text variant="bodySmall" tone="secondary" align="center">
                   {outcomeText(result)}
                 </Text>
+                {quote && quote.feeSats > 0n ? (
+                  <Text variant="caption" tone="secondary">
+                    {quote.rail === 'lightning' ? 'Fee: at most' : 'Fee:'} {formatSats(quote.feeSats)}
+                  </Text>
+                ) : null}
                 {result.txid ? <CopyShareActions value={result.txid} copyLabel="Copy Transaction ID" /> : null}
                 <Button label="Done" fullWidth onPress={() => router.back()} />
               </View>
@@ -182,16 +205,11 @@ export default function SparkSendScreen() {
                 <View style={{ gap: 10 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                     <SectionLabel>Pay to</SectionLabel>
-                    <Pressable
-                      accessibilityRole="button"
+                    <TextButton
+                      label="Paste"
                       accessibilityLabel="Paste from clipboard"
                       onPress={() => void paste()}
-                      style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' }}
-                    >
-                      <Text variant="bodyStrong" tone="accent">
-                        Paste
-                      </Text>
-                    </Pressable>
+                    />
                   </View>
                   <Field
                     value={destination}
@@ -231,7 +249,7 @@ export default function SparkSendScreen() {
                         <KeyValueRow label="Amount requested" value={formatSats(payable.fixedAmountSats)} />
                         {amountError ? (
                           <Text variant="caption" tone="danger">
-                            Not enough balance. {amountError}.
+                            You have {formatSats(available)}, which isn't enough.
                           </Text>
                         ) : null}
                       </>
@@ -241,27 +259,18 @@ export default function SparkSendScreen() {
                           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
                         >
                           <SectionLabel>Amount (sats)</SectionLabel>
-                          {payable.rail === 'spark' && available > 0n ? (
-                            <Pressable
-                              accessibilityRole="button"
+                          {available > 0n ? (
+                            <TextButton
+                              label={findingMax ? 'Checking…' : payable.rail === 'spark' ? 'Max' : 'Max after fee'}
                               accessibilityLabel="Use maximum amount"
-                              onPress={() => setAmountInput(available.toString())}
-                              style={{
-                                minHeight: 44,
-                                minWidth: 44,
-                                justifyContent: 'center',
-                                alignItems: 'flex-end',
-                              }}
-                            >
-                              <Text variant="bodyStrong" tone="accent">
-                                Max
-                              </Text>
-                            </Pressable>
+                              disabled={findingMax}
+                              onPress={() => void fillMax()}
+                            />
                           ) : null}
                         </View>
                         <Field
                           value={amountInput}
-                          onChangeText={setAmountInput}
+                          onChangeText={(text) => setAmountInput(formatSatsInput(text))}
                           accessibilityLabel="Amount in sats"
                           keyboardType="number-pad"
                           placeholder="0"
@@ -316,6 +325,11 @@ export default function SparkSendScreen() {
                   </View>
                 </View>
               </Card>
+              {quote.enough && isHighFee(quote) ? (
+                <Text variant="caption" tone="warning">
+                  The fee is high for an amount this small.
+                </Text>
+              ) : null}
               {quote.enough ? null : (
                 <HealthBanner
                   tone="warning"

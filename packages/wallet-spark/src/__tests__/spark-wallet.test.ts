@@ -164,6 +164,19 @@ describe('sending', () => {
     });
   });
 
+  it('works out the most it can send with the fee included', async () => {
+    const { network, alice, bob } = await openFunded(10_000n);
+    const { sparkAddress } = await bob.getOverview();
+    expect(await alice.estimateMax({ destination: sparkAddress })).toBe(10_000n);
+    expect(await alice.estimateMax({ destination: network.createOutsideInvoice(null) })).toBe(9_997n);
+    const destination = await bob.getDepositAddress();
+    const max = await alice.estimateMax({ destination });
+    expect(max).toBe(9_500n);
+    await alice.send({ destination, amountSats: max, maxFeeSats: 500n });
+    expect(await available(alice)).toBe(0n);
+    expect(await alice.estimateMax({ destination })).toBe(0n);
+  });
+
   it('recognizes its own addresses and invoices', async () => {
     const { alice, bob } = await openFunded(1_000n);
     const own = [
@@ -197,6 +210,7 @@ describe('sending', () => {
     const { network, alice } = await openFunded(0n);
     network.deposit(await alice.getDepositAddress(), 10_000n);
     const [deposit] = (await alice.getOverview()).deposits;
+    expect(deposit!.amountSats).toBe(10_000n);
     const quote = await alice.quoteDeposit(deposit!);
     expect(quote.creditSats).toBe(9_901n);
     await alice.claimDeposit(quote);
