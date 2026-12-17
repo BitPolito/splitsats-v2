@@ -6,10 +6,14 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
+    "@scure/bip39": "^2.5.0",
     "@splitsats/wallet-contract": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "echo \"No tests yet for @splitsats/core\""
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

@@ -58,7 +58,13 @@ export function Button({
     },
   };
 
-  const v = variantColors[variant];
+  const isHero = variant === 'heroLight' || variant === 'heroGhost';
+  // Disabled buttons get a muted fill instead of plain opacity, so they never pass for enabled
+  // ones on dark themes. Hero buttons sit on a colored banner and keep the opacity treatment.
+  const v =
+    disabled && !isHero
+      ? { bg: theme.colors.surfaceMuted, fg: theme.colors.textSecondary, borderColor: theme.colors.border }
+      : variantColors[variant];
 
   return (
     <Pressable
@@ -78,9 +84,9 @@ export function Button({
           alignItems: 'center',
           justifyContent: 'center',
           alignSelf: fullWidth ? 'stretch' : 'auto',
-          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
+          opacity: disabled ? (isHero ? 0.45 : 1) : pressed ? 0.88 : 1,
         },
-        v.shadow && !disabled ? shadowToStyle(theme.shadows.primaryButton) : null,
+        'shadow' in v && v.shadow && !disabled ? shadowToStyle(theme.shadows.primaryButton) : null,
         style,
       ]}
     >

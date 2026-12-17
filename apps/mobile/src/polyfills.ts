@@ -9,4 +9,9 @@
  *   4. global.Buffer = Buffer
  */
 
-export {};
+// Hermes has no crypto.getRandomValues; BIP-39 phrase generation and the Spark SDK need it.
+import 'react-native-get-random-values';
+// The Spark SDK reads a global Buffer.
+import { Buffer } from 'buffer';
+
+(globalThis as { Buffer?: typeof Buffer }).Buffer ??= Buffer;

@@ -1,14 +1,14 @@
 /**
  * @splitsats/wallet-spark (Dev 4)
  *
- * Planned SDK: @buildonspark/spark-sdk (TypeScript + RN crypto polyfills)
+ * SDK: @buildonspark/spark-sdk, injected by apps/mobile through `createSdkSparkEngine()`.
  * Responsibilities:
- * - Self-custodial Spark statechain leaf UTXO wallet (BTC + Spark native tokens/USDB)
- * - Async offline receiving & instant 0-conf Spark-to-Spark settlement
- * - Native Lightning BOLT11 interop & unilateral CSV timelock exit plan
+ * - Self-custodial Spark statechain leaf wallet (BTC; Spark native token balances)
+ * - Offline receiving & instant Spark-to-Spark settlement
+ * - Lightning BOLT11 interop, Bitcoin deposits and withdrawals, unilateral exit kit
  */
 
-import type { ProtocolId, WalletProtocol } from '@splitsats/wallet-contract';
+import type { ProtocolId } from '@splitsats/wallet-contract';
 
 /**
  * Availability manifest read by apps/mobile to decide whether this wallet is offered during
@@ -17,9 +17,12 @@ import type { ProtocolId, WalletProtocol } from '@splitsats/wallet-contract';
  */
 export const sparkWalletManifest: { readonly id: ProtocolId; readonly ready: boolean } = {
   id: 'spark',
-  ready: false,
+  ready: true,
 };
 
-export function createSparkWallet(): WalletProtocol {
-  throw new Error('Not implemented: @splitsats/wallet-spark');
-}
+export * from './engine.js';
+export * from './sdk-engine.js';
+export * from './simulated-engine.js';
+export * from './spark-wallet.js';
+export type { SparkRail } from './payment-intents.js';
+export type { SparkKnownToken, SparkTokenView } from './tokens.js';
