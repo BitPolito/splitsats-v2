@@ -2,6 +2,12 @@ export default {
   name: 'SplitSats',
   slug: 'splitsats-v2',
   scheme: 'splitsats',
+  ios: {
+    bundleIdentifier: 'com.bitpolito.splitsats',
+  },
+  android: {
+    package: 'com.bitpolito.splitsats',
+  },
   userInterfaceStyle: 'automatic',
   web: {
     bundler: 'metro',
