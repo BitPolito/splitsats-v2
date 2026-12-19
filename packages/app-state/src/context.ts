@@ -26,6 +26,8 @@ import {
   resolveOnboardingPick,
   sanitizeWalletPick,
 } from './wallet-selection.js';
+import { applySparkOverview, type SparkWalletController } from './spark-wallet.js';
+import { useSparkRuntime, type SparkRuntime } from './spark-runtime.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -42,6 +44,8 @@ export interface SplitSatsStoreValue {
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
+  /** Live Spark wallet runtime (phase `unavailable` when no controller was injected). */
+  spark: SparkRuntime;
   /** The single recovery phrase behind every wallet. */
   recoveryPhrase: RecoveryPhraseActions;
 }
@@ -66,6 +70,8 @@ export interface SplitSatsStateProviderProps {
    * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
    */
   availableProtocols?: readonly ProtocolId[];
+  /** Spark wallet implementation injected by the composition root (apps/mobile). */
+  sparkWallet?: SparkWalletController;
   /**
    * The app's recovery phrase vault, built by the composition root on top of the platform
    * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
@@ -81,6 +87,7 @@ export interface SplitSatsStateProviderProps {
 export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
+  sparkWallet,
   keyring: keyringProp,
   children,
 }: SplitSatsStateProviderProps) {
@@ -350,6 +357,20 @@ export function SplitSatsStateProvider({
     [keyring]
   );
 
+  const sparkEndpoint = sparkWallet?.endpoint ?? 'Not configured';
+  const spark = useSparkRuntime(sparkWallet, {
+    phraseReady: snapshot.recoveryPhrase.status === 'ready',
+    rootSeed: () => keyring.rootSeed(),
+    onOverview: (overview) => {
+      setSnapshot((prev) => ({
+        ...prev,
+        wallets: prev.wallets.map((w) =>
+          w.protocol === 'spark' ? applySparkOverview(w, overview, sparkEndpoint) : w
+        ),
+      }));
+    },
+  });
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -364,6 +385,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      spark,
       recoveryPhrase,
     }),
     [
@@ -379,6 +401,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      spark,
       recoveryPhrase,
     ]
   );
