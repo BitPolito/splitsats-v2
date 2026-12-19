@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { BitPolitoBullIcon } from '../icons/BitPolitoLogos.js';
+import { Text } from './Text.js';
 import { useTheme } from '../theme-contract/context.js';
 
 export interface RootScreenHeaderProps {
@@ -59,16 +60,7 @@ export function RootScreenHeader({
         </View>
         <View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text
-              style={{
-                fontFamily: theme.typography.fontFamilyDisplay,
-                fontSize: 16,
-                fontWeight: '700',
-                color: theme.colors.textPrimary,
-              }}
-            >
-              {title}
-            </Text>
+            <Text variant="heading">{title}</Text>
             <View
               style={{
                 backgroundColor: theme.colors.surfaceElevated,
@@ -77,14 +69,7 @@ export function RootScreenHeader({
                 borderRadius: theme.radii.xs,
               }}
             >
-              <Text
-                style={{
-                  fontFamily: theme.typography.fontFamilyMono,
-                  fontSize: 11,
-                  fontWeight: '700',
-                  color: theme.colors.accent,
-                }}
-              >
+              <Text variant="captionStrong" tone="accent">
                 {versionTag}
               </Text>
             </View>
@@ -101,8 +86,7 @@ export function RootScreenHeader({
               paddingHorizontal: syncStatus === 'connected' ? 0 : 8,
               paddingVertical: syncStatus === 'connected' ? 0 : 2,
               borderRadius: theme.radii.xs,
-              backgroundColor:
-                syncStatus === 'connected' ? 'transparent' : theme.colors.warningBg,
+              backgroundColor: syncStatus === 'connected' ? 'transparent' : theme.colors.warningBg,
             }}
           >
             <View
@@ -114,14 +98,10 @@ export function RootScreenHeader({
               }}
             />
             <Text
+              variant="caption"
               style={{
-                fontFamily: theme.typography.fontFamilySans,
-                fontSize: 12,
-                fontWeight: syncStatus === 'connected' ? '500' : '600',
                 color:
-                  syncStatus === 'connected'
-                    ? theme.colors.textSecondary
-                    : theme.colors.warning,
+                  syncStatus === 'connected' ? theme.colors.textSecondary : theme.colors.warning,
               }}
             >
               {syncLabel}
@@ -145,14 +125,7 @@ export function RootScreenHeader({
           justifyContent: 'center',
         }}
       >
-        <Text
-          style={{
-            fontFamily: theme.typography.fontFamilyMono,
-            fontSize: 12,
-            fontWeight: '700',
-            color: theme.colors.accent,
-          }}
-        >
+        <Text variant="captionStrong" tone="accent">
           {avatarInitials}
         </Text>
       </Pressable>
@@ -203,32 +176,14 @@ export function StackScreenHeader({
             justifyContent: 'center',
           }}
         >
-          <Text style={{ fontSize: 18, fontWeight: '700', color: theme.colors.textPrimary }}>
-            ←
-          </Text>
+          <Text variant="heading">←</Text>
         </Pressable>
         <View style={{ flex: 1 }}>
-          <Text
-            numberOfLines={1}
-            style={{
-              fontFamily: theme.typography.fontFamilyDisplay,
-              fontSize: 16,
-              fontWeight: '700',
-              color: theme.colors.textPrimary,
-            }}
-          >
+          <Text variant="heading" numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
-            <Text
-              numberOfLines={1}
-              style={{
-                fontFamily: theme.typography.fontFamilySans,
-                fontSize: 12,
-                color: theme.colors.textSecondary,
-                marginTop: 2,
-              }}
-            >
+            <Text variant="caption" tone="secondary" numberOfLines={1} style={{ marginTop: 2 }}>
               {subtitle}
             </Text>
           ) : null}

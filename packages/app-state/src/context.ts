@@ -1,11 +1,31 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type { ProtocolId } from '@splitsats/wallet-contract';
+import {
+  createMemorySeedPort,
+  createRecoveryPhraseKeyring,
+  type RecoveryPhraseKeyring,
+} from '@splitsats/core';
 import { createEmptyAppSnapshot } from './defaults.js';
 import type {
   AppStateSnapshot,
   DisplayUnit,
   NewExpenseInput,
   NewGroupInput,
+  WalletToggleResult,
 } from './types.js';
+import {
+  getDisableBlockReason,
+  resolveOnboardingPick,
+  sanitizeWalletPick,
+} from './wallet-selection.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -18,6 +38,22 @@ export interface SplitSatsStoreValue {
   createGroup: (input: NewGroupInput) => string;
   addExpense: (input: NewExpenseInput) => void;
   markDebtSettled: (debtId: string, queuedOffline: boolean) => void;
+  /** Saves the first-run wallet pick (funded wallets are always kept on) and marks onboarding as done. */
+  completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
+  /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
+  setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
+  /** The single recovery phrase behind every wallet. */
+  recoveryPhrase: RecoveryPhraseActions;
+}
+
+export interface RecoveryPhraseActions {
+  /** A new 12-word phrase, not saved. The same words until a phrase is saved. */
+  draft: () => string[];
+  /** Reads the vault again (after a load error). */
+  reload: () => void;
+  isValid: (words: readonly string[]) => boolean;
+  /** Saves the phrase to the vault; a saved phrase counts as backed up (verified or restored). */
+  save: (words: readonly string[]) => Promise<void>;
 }
 
 const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
@@ -25,6 +61,16 @@ const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
 export interface SplitSatsStateProviderProps {
   /** Optional hydrated state snapshot from @splitsats/core or test fixtures; defaults to empty state. */
   initialSnapshot?: AppStateSnapshot;
+  /**
+   * Wallets whose packages report themselves as implemented, resolved by the app's composition root.
+   * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
+   */
+  availableProtocols?: readonly ProtocolId[];
+  /**
+   * The app's recovery phrase vault, built by the composition root on top of the platform
+   * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
+   */
+  keyring?: RecoveryPhraseKeyring;
   children: React.ReactNode;
 }
 
@@ -34,11 +80,29 @@ export interface SplitSatsStateProviderProps {
  */
 export function SplitSatsStateProvider({
   initialSnapshot,
+  availableProtocols,
+  keyring: keyringProp,
   children,
 }: SplitSatsStateProviderProps) {
-  const [snapshot, setSnapshot] = useState<AppStateSnapshot>(
-    () => initialSnapshot ?? createEmptyAppSnapshot()
-  );
+  const [fallbackKeyring] = useState(() => createRecoveryPhraseKeyring(createMemorySeedPort()));
+  const keyring = keyringProp ?? fallbackKeyring;
+  const [snapshot, setSnapshot] = useState<AppStateSnapshot>(() => {
+    const base = initialSnapshot ?? createEmptyAppSnapshot();
+    return availableProtocols
+      ? { ...base, walletSelection: { ...base.walletSelection, availableProtocols } }
+      : base;
+  });
+
+  const availableKey = availableProtocols?.join(',');
+  useEffect(() => {
+    if (availableKey === undefined) return;
+    const next = availableKey === '' ? [] : (availableKey.split(',') as ProtocolId[]);
+    setSnapshot((prev) =>
+      prev.walletSelection.availableProtocols.join(',') === availableKey
+        ? prev
+        : { ...prev, walletSelection: { ...prev.walletSelection, availableProtocols: next } }
+    );
+  }, [availableKey]);
 
   const setDisplayUnit = useCallback((unit: DisplayUnit) => {
     setSnapshot((prev) => ({
@@ -105,9 +169,7 @@ export function SplitSatsStateProvider({
   const createGroup = useCallback((input: NewGroupInput): string => {
     const id = `grp-${Date.now()}`;
     setSnapshot((prev) => {
-      const cleanedMembers = input.memberNames
-        .map((m) => m.trim())
-        .filter((m) => m.length > 0);
+      const cleanedMembers = input.memberNames.map((m) => m.trim()).filter((m) => m.length > 0);
       const allInitials = [
         prev.preferences.initials,
         ...cleanedMembers.map((name) => name.slice(0, 2).toUpperCase()),
@@ -153,9 +215,7 @@ export function SplitSatsStateProvider({
         totalAmount: input.totalAmount,
         myShareDelta: owedToUser,
         rateMode: input.rateMode,
-        ...(input.fiatMinorLocked !== undefined
-          ? { fiatMinorLocked: input.fiatMinorLocked }
-          : {}),
+        ...(input.fiatMinorLocked !== undefined ? { fiatMinorLocked: input.fiatMinorLocked } : {}),
         signerName: 'You',
       };
 
@@ -185,6 +245,111 @@ export function SplitSatsStateProvider({
     }));
   }, []);
 
+  const completeWalletOnboarding = useCallback((enabled: readonly ProtocolId[]) => {
+    setSnapshot((prev) => ({
+      ...prev,
+      walletSelection: {
+        ...prev.walletSelection,
+        enabledProtocols: resolveOnboardingPick(
+          enabled,
+          prev.wallets,
+          prev.walletSelection.availableProtocols
+        ),
+        onboardingComplete: true,
+      },
+    }));
+  }, []);
+
+  const setWalletEnabled = useCallback(
+    (protocol: ProtocolId, enabled: boolean): WalletToggleResult => {
+      const selection = snapshot.walletSelection;
+      if (enabled) {
+        if (!selection.availableProtocols.includes(protocol)) {
+          return { ok: false, reason: 'not-available' };
+        }
+        if (selection.enabledProtocols.includes(protocol)) return { ok: true };
+      } else {
+        const reason = getDisableBlockReason(protocol, snapshot.wallets, selection);
+        if (reason) return { ok: false, reason };
+      }
+
+      setSnapshot((prev) => {
+        const current = prev.walletSelection.enabledProtocols;
+        const nextEnabled = enabled
+          ? sanitizeWalletPick([...current, protocol], prev.walletSelection.availableProtocols)
+          : current.filter((p) => p !== protocol);
+        return {
+          ...prev,
+          walletSelection: { ...prev.walletSelection, enabledProtocols: nextEnabled },
+        };
+      });
+      return { ok: true };
+    },
+    [snapshot.walletSelection, snapshot.wallets]
+  );
+
+  // A fixture snapshot that already settles the phrase (UI previews) skips the vault read.
+  const [loadsPhrase] = useState(() => snapshot.recoveryPhrase.status === 'loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  useEffect(() => {
+    if (!loadsPhrase) return;
+    let cancelled = false;
+    if (loadAttempt > 0) {
+      setSnapshot((prev) => ({ ...prev, recoveryPhrase: { status: 'loading', error: null } }));
+    }
+    keyring.load().then(
+      (words) => {
+        if (cancelled) return;
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryWords: words,
+          recoveryPhrase: { status: words ? 'ready' : 'none', error: null },
+          preferences: { ...prev.preferences, seedBackedUp: words !== null },
+        }));
+      },
+      (e: unknown) => {
+        if (cancelled) return;
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryPhrase: {
+            status: 'error',
+            error: e instanceof Error ? e.message : 'Could not read the recovery phrase',
+          },
+        }));
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [keyring, loadsPhrase, loadAttempt]);
+
+  // The unsaved new phrase lives here, so leaving and re-entering the create screen shows the
+  // same words. Dropped once a phrase is saved.
+  const draftRef = useRef<string[] | null>(null);
+
+  const recoveryPhrase = useMemo<RecoveryPhraseActions>(
+    () => ({
+      draft: () => {
+        if (!draftRef.current) draftRef.current = keyring.generate();
+        return [...draftRef.current];
+      },
+      reload: () => setLoadAttempt((n) => n + 1),
+      isValid: (words) => keyring.isValid(words),
+      save: async (words) => {
+        await keyring.save(words);
+        draftRef.current = null;
+        const saved = keyring.words();
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryWords: saved,
+          recoveryPhrase: { status: 'ready', error: null },
+          preferences: { ...prev.preferences, seedBackedUp: true },
+        }));
+      },
+    }),
+    [keyring]
+  );
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -197,6 +362,9 @@ export function SplitSatsStateProvider({
       createGroup,
       addExpense,
       markDebtSettled,
+      completeWalletOnboarding,
+      setWalletEnabled,
+      recoveryPhrase,
     }),
     [
       snapshot,
@@ -209,6 +377,9 @@ export function SplitSatsStateProvider({
       createGroup,
       addExpense,
       markDebtSettled,
+      completeWalletOnboarding,
+      setWalletEnabled,
+      recoveryPhrase,
     ]
   );
 

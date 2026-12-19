@@ -1,7 +1,7 @@
 import React from 'react';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useActivity, useWalletBackup } from '@splitsats/app-state';
+import { useActivity, useWalletBackup, useWalletSelection } from '@splitsats/app-state';
 import { FloatingDock, type DockTabItem, type NavIconName, useTheme } from '@splitsats/ui';
 
 const ROUTE_TO_TAB: Record<string, NavIconName> = {
@@ -23,6 +23,7 @@ export default function TabsLayout() {
   const { theme } = useTheme();
   const { hasUnreadActivity } = useActivity();
   const { vtxoNeedsRefresh } = useWalletBackup();
+  const { onboardingComplete } = useWalletSelection();
 
   const dockTabs: DockTabItem[] = [
     { id: 'groups', label: 'Groups' },
@@ -30,6 +31,10 @@ export default function TabsLayout() {
     { id: 'wallet', label: 'Wallet', hasBadge: vtxoNeedsRefresh },
     { id: 'settings', label: 'Settings' },
   ];
+
+  if (!onboardingComplete) {
+    return <Redirect href="/onboarding" />;
+  }
 
   return (
     <Tabs

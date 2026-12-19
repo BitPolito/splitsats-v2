@@ -1,6 +1,8 @@
 export * from './types.js';
 export * from './formatting.js';
 export * from './defaults.js';
+export * from './wallet-selection.js';
+export * from './recovery-phrase.js';
 export * from './context.js';
 export * from './hooks/useGroups.js';
 export * from './hooks/useGroupDebts.js';
@@ -9,3 +11,5 @@ export * from './hooks/useSettleFlow.js';
 export * from './hooks/useWalletBackup.js';
 export * from './hooks/useActivity.js';
 export * from './hooks/usePreferences.js';
+export * from './hooks/useWalletSelection.js';
+export * from './hooks/useRecoveryPhrase.js';

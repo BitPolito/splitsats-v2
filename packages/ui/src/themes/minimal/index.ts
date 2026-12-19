@@ -1,8 +1,11 @@
 import type { ThemeContract } from '../../theme-contract/index.js';
+import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography.js';
 
 export const minimalLightTheme: ThemeContract = {
   id: 'minimal-light',
   name: 'Minimal Monochrome',
+  shortName: 'Minimal',
+  tagline: 'Neutral monochrome',
   description: 'Clean neutral monochrome light theme with sharp architectural radii',
   mode: 'light',
   colors: {
@@ -13,6 +16,7 @@ export const minimalLightTheme: ThemeContract = {
     textPrimary: '#09090B',
     textSecondary: '#52525B',
     accent: '#18181B',
+    accentText: '#18181B',
     accentSecondary: '#27272A',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#18181B',
@@ -52,9 +56,10 @@ export const minimalLightTheme: ThemeContract = {
   borders: { cardWidth: 1, activeWidth: 2 },
   spacing: { xs: 4, sm: 8, md: 16, lg: 20, xl: 28 },
   typography: {
-    fontFamilySans: 'System',
-    fontFamilyDisplay: 'System',
-    fontFamilyMono: 'Menlo',
+    fontFamilySans: FONT_STACKS.sans,
+    fontFamilyDisplay: FONT_STACKS.sans,
+    fontFamilyMono: FONT_STACKS.mono,
+    scale: DEFAULT_TYPE_SCALE,
   },
   shadows: {
     card: { color: '#000000', offsetX: 0, offsetY: 1, opacity: 0.04, radius: 4, elevation: 1 },

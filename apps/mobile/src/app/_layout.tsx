@@ -19,6 +19,16 @@ function RootNavigator() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+        <Stack.Screen
+          name="onboarding/index"
+          options={{ animation: 'fade', gestureEnabled: false }}
+        />
+        <Stack.Screen name="onboarding/create" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="onboarding/restore" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen
+          name="onboarding/wallets"
+          options={{ animation: 'slide_from_right', gestureEnabled: false }}
+        />
         <Stack.Screen name="group/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="group/create"
@@ -29,6 +39,8 @@ function RootNavigator() {
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
         />
         <Stack.Screen name="settle/[groupId]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="settings/appearance" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="settings/servers" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="wallet/receive"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}

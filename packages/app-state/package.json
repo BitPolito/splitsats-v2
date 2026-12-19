@@ -13,11 +13,12 @@
     "react": ">=18.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
-    "react": "^19.0.0"
+    "@types/react": "~19.0.14",
+    "react": "19.0.0",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "echo \"No tests yet for @splitsats/app-state\""
+    "test": "vitest run"
   }
 }

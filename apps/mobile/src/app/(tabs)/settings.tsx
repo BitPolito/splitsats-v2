@@ -1,22 +1,54 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { usePreferences, useWalletBackup } from '@splitsats/app-state';
-import { Card, RootScreenHeader, ScreenTransition, useTheme } from '@splitsats/ui';
+import {
+  usePreferences,
+  useWalletBackup,
+  useWalletSelection,
+  type WalletDisableBlockReason,
+  type WalletProtocolItem,
+} from '@splitsats/app-state';
+import {
+  BottomSheet,
+  Button,
+  Card,
+  RootScreenHeader,
+  ScreenTransition,
+  SettingsRow,
+  Text,
+  type ThemeMode,
+  useTheme,
+} from '@splitsats/ui';
 import { SyncStatusSheet } from '../../components/SyncStatusSheet.js';
+import { WalletToggleRow } from '../../components/WalletToggleRow.js';
 
-/** Settings Tab Screen — hot-swappable Theme Switcher, Protocol Mode, and Sovereignty Controls. */
+type WalletId = WalletProtocolItem['protocol'];
+
+const MODE_LABEL: Record<ThemeMode, string> = { system: 'System', light: 'Light', dark: 'Dark' };
+
+const BLOCKED_NOTE: Record<Exclude<WalletDisableBlockReason, 'not-enabled'>, string> = {
+  'holds-funds': 'Holds funds · send them out to turn off',
+  'last-enabled': 'At least one wallet must stay on',
+};
+
+/** Settings Tab Screen — summary rows grouped as Profile, Wallets, Security, Preferences, Advanced. */
 export default function SettingsTabScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
-  const { theme, themes, setThemeId } = useTheme();
+  const { theme, appearance } = useTheme();
   const { preferences, sync, toggleProtocolMode } = usePreferences();
-  const { seedBackedUp, customEndpoints } = useWalletBackup();
+  const { seedBackedUp } = useWalletBackup();
+  const { options: walletOptions, toggleWallet } = useWalletSelection();
 
-  const [sovereigntyOpen, setSovereigntyOpen] = useState(false);
+  const [blockedWallet, setBlockedWallet] = useState<{
+    protocol: WalletId;
+    title: string;
+    reason: Exclude<WalletDisableBlockReason, 'not-enabled'>;
+  } | null>(null);
+
   const [syncOpen, setSyncOpen] = useState(false);
 
   const syncLabel =
@@ -27,7 +59,11 @@ export default function SettingsTabScreen() {
         : 'Synced';
 
   return (
-    <ScreenTransition active={isFocused} variant="tab" style={{ backgroundColor: theme.colors.background }}>
+    <ScreenTransition
+      active={isFocused}
+      variant="tab"
+      style={{ backgroundColor: theme.colors.background }}
+    >
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <RootScreenHeader
           syncLabel={syncLabel}
@@ -56,36 +92,17 @@ export default function SettingsTabScreen() {
                   justifyContent: 'center',
                 }}
               >
-                <Text
-                  style={{
-                    fontFamily: theme.typography.fontFamilyMono,
-                    fontSize: 14,
-                    fontWeight: '700',
-                    color: theme.colors.accentContrast,
-                  }}
-                >
+                <Text variant="bodyStrong" tone="accentContrast">
                   {preferences.initials}
                 </Text>
               </View>
               <View style={{ flex: 1 }}>
+                <Text variant="heading">{preferences.displayName}</Text>
                 <Text
-                  style={{
-                    fontFamily: theme.typography.fontFamilyDisplay,
-                    fontSize: 15,
-                    fontWeight: '700',
-                    color: theme.colors.textPrimary,
-                  }}
-                >
-                  {preferences.displayName}
-                </Text>
-                <Text
+                  variant={preferences.npubShort.startsWith('npub') ? 'code' : 'caption'}
+                  tone="secondary"
                   numberOfLines={1}
-                  style={{
-                    fontFamily: theme.typography.fontFamilyMono,
-                    fontSize: 12,
-                    color: theme.colors.textSecondary,
-                    marginTop: 2,
-                  }}
+                  style={{ marginTop: 2 }}
                 >
                   {preferences.npubShort}
                 </Text>
@@ -93,232 +110,156 @@ export default function SettingsTabScreen() {
             </View>
           </Card>
 
-          <Text
-            style={{
-              fontFamily: theme.typography.fontFamilySans,
-              fontSize: 12,
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: 0.8,
-              color: theme.colors.textSecondary,
-            }}
-          >
-            Appearance &amp; Themes
+          <Text variant="label" tone="secondary" accessibilityRole="header">
+            Wallets
           </Text>
 
           <Card padded={false}>
-            {themes.map((candidate, idx) => {
-              const active = candidate.id === theme.id;
-              return (
-                <Pressable
-                  key={candidate.id}
-                  onPress={() => setThemeId(candidate.id)}
-                  style={{
-                    minHeight: 56,
-                    paddingHorizontal: theme.spacing.md,
-                    paddingVertical: 12,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 12,
-                    borderTopWidth: idx > 0 ? 1 : 0,
-                    borderTopColor: theme.colors.border,
+            {walletOptions.length === 0 ? (
+              <View style={{ padding: theme.spacing.md }}>
+                <Text variant="caption" tone="secondary">
+                  Wallets are coming soon. None are ready in this build yet.
+                </Text>
+              </View>
+            ) : (
+              walletOptions.map(({ wallet, enabled, disableBlockedReason }, idx) => (
+                <WalletToggleRow
+                  key={wallet.protocol}
+                  protocol={wallet.protocol}
+                  title={wallet.title}
+                  subtitle={wallet.subtitle}
+                  enabled={enabled}
+                  {...(enabled && disableBlockedReason
+                    ? { note: BLOCKED_NOTE[disableBlockedReason] }
+                    : {})}
+                  showDivider={idx > 0}
+                  onPress={() => {
+                    const result = toggleWallet(wallet.protocol);
+                    if (
+                      !result.ok &&
+                      (result.reason === 'holds-funds' || result.reason === 'last-enabled')
+                    ) {
+                      setBlockedWallet({
+                        protocol: wallet.protocol,
+                        title: wallet.title,
+                        reason: result.reason,
+                      });
+                    }
                   }}
-                >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-                    <View
-                      style={{
-                        width: 24,
-                        height: 24,
-                        borderRadius: candidate.radii.xs,
-                        backgroundColor: candidate.colors.accent,
-                        borderWidth: 2,
-                        borderColor: candidate.colors.background,
-                      }}
-                    />
-                    <View style={{ flex: 1 }}>
-                      <Text
-                        style={{
-                          fontFamily: theme.typography.fontFamilyDisplay,
-                          fontSize: 14,
-                          fontWeight: '700',
-                          color: theme.colors.textPrimary,
-                        }}
-                      >
-                        {candidate.name}
-                      </Text>
-                      <Text
-                        numberOfLines={2}
-                        style={{ fontSize: 12, color: theme.colors.textSecondary, marginTop: 2 }}
-                      >
-                        {candidate.description}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Text
-                    style={{
-                      fontFamily: theme.typography.fontFamilyMono,
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: active ? theme.colors.accent : theme.colors.textSecondary,
-                    }}
-                  >
-                    {active ? 'ACTIVE ✓' : 'USE'}
-                  </Text>
-                </Pressable>
-              );
-            })}
+                />
+              ))
+            )}
           </Card>
 
+          <Text variant="label" tone="secondary" accessibilityRole="header">
+            Security
+          </Text>
           <Card padded={false}>
-            <Pressable
-              onPress={toggleProtocolMode}
-              style={{
-                minHeight: 56,
-                paddingHorizontal: theme.spacing.md,
-                paddingVertical: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                  Protocol Mode
+            <SettingsRow
+              title="Recovery Phrase"
+              subtitle={seedBackedUp ? 'Verified ✓' : 'Not backed up yet'}
+              trailing={
+                <Text variant="captionStrong" tone={seedBackedUp ? 'success' : 'warning'}>
+                  {seedBackedUp ? 'View ›' : 'Back Up ›'}
                 </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
-                  Auto-expand BOLT11, HTLC &amp; Nostr details
-                </Text>
-              </View>
-              <View
-                style={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 6,
-                  borderRadius: theme.radii.xs,
-                  backgroundColor: preferences.protocolMode
-                    ? theme.colors.accent
-                    : theme.colors.surfaceMuted,
-                }}
-              >
-                <Text
-                  style={{
-                    fontFamily: theme.typography.fontFamilyMono,
-                    fontSize: 12,
-                    fontWeight: '700',
-                    color: preferences.protocolMode
-                      ? theme.colors.accentContrast
-                      : theme.colors.textSecondary,
-                  }}
-                >
-                  {preferences.protocolMode ? 'ON' : 'OFF'}
-                </Text>
-              </View>
-            </Pressable>
-
-            <Pressable
+              }
               onPress={() => router.push('/wallet/backup')}
-              style={{
-                minHeight: 56,
-                paddingHorizontal: theme.spacing.md,
-                paddingVertical: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                borderTopWidth: 1,
-                borderTopColor: theme.colors.border,
-              }}
-            >
-              <View>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                  Recovery Phrase
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
-                  {seedBackedUp ? 'Verified ✓' : 'Not backed up yet'}
-                </Text>
-              </View>
-              <Text
-                style={{
-                  fontSize: 12,
-                  fontWeight: '700',
-                  color: seedBackedUp ? theme.colors.success : theme.colors.warning,
-                }}
-              >
-                {seedBackedUp ? 'View ›' : 'Back Up ›'}
-              </Text>
-            </Pressable>
+            />
           </Card>
 
+          <Text variant="label" tone="secondary" accessibilityRole="header">
+            Preferences
+          </Text>
           <Card padded={false}>
-            <Pressable
-              onPress={() => setSovereigntyOpen((v) => !v)}
-              style={{
-                minHeight: 56,
-                paddingHorizontal: theme.spacing.md,
-                paddingVertical: 12,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <View>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textPrimary }}>
-                  Sovereignty &amp; Custom Servers
-                </Text>
-                <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
-                  Nostr relays, Ark ASP, Electrum, Blossom
-                </Text>
-              </View>
-              <Text style={{ fontSize: 14, fontWeight: '700', color: theme.colors.textSecondary }}>
-                {sovereigntyOpen ? '▴' : '▾'}
-              </Text>
-            </Pressable>
+            <SettingsRow
+              title="Appearance"
+              value={`${theme.shortName} · ${MODE_LABEL[appearance.mode]}`}
+              valueAccessory={
+                <View
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: theme.radii.xs,
+                    backgroundColor: theme.colors.accent,
+                  }}
+                />
+              }
+              chevron
+              onPress={() => router.push('/settings/appearance')}
+            />
+            <SettingsRow
+              title="Protocol Mode"
+              subtitle="Show invoice & Nostr details"
+              showDivider
+              onPress={toggleProtocolMode}
+              switchValue={preferences.protocolMode}
+              trailing={
+                <View
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    borderRadius: theme.radii.xs,
+                    backgroundColor: preferences.protocolMode
+                      ? theme.colors.accent
+                      : theme.colors.surfaceMuted,
+                  }}
+                >
+                  <Text
+                    variant="label"
+                    tone={preferences.protocolMode ? 'accentContrast' : 'secondary'}
+                  >
+                    {preferences.protocolMode ? 'ON' : 'OFF'}
+                  </Text>
+                </View>
+              }
+            />
+          </Card>
 
-            {sovereigntyOpen ? (
-              <View
-                style={{
-                  paddingHorizontal: theme.spacing.md,
-                  paddingBottom: theme.spacing.md,
-                  paddingTop: 10,
-                  borderTopWidth: 1,
-                  borderTopColor: theme.colors.border,
-                  gap: 8,
-                }}
-              >
-                {(
-                  [
-                    ['Ark ASP', customEndpoints.arkAsp],
-                    ['Liquid Electrum', customEndpoints.liquidElectrum],
-                    ['Blossom Media', customEndpoints.blossomServer],
-                    ['NWC Remote LN', customEndpoints.nwcStatus],
-                  ] as const
-                ).map(([label, val]) => (
-                  <View key={label} style={{ gap: 2, paddingVertical: 2 }}>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilySans,
-                        fontSize: 11,
-                        fontWeight: '700',
-                        color: theme.colors.textSecondary,
-                      }}
-                    >
-                      {label}
-                    </Text>
-                    <Text
-                      style={{
-                        fontFamily: theme.typography.fontFamilyMono,
-                        fontSize: 12,
-                        color: theme.colors.accent,
-                      }}
-                    >
-                      {val}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
+          <Text variant="label" tone="secondary" accessibilityRole="header">
+            Advanced
+          </Text>
+          <Card padded={false}>
+            <SettingsRow
+              title="Custom Servers"
+              subtitle="Nostr relays and wallet servers"
+              chevron
+              onPress={() => router.push('/settings/servers')}
+            />
           </Card>
         </ScrollView>
+
+        <BottomSheet
+          visible={blockedWallet !== null}
+          title={blockedWallet ? `Can't turn off ${blockedWallet.title}` : ''}
+          onClose={() => setBlockedWallet(null)}
+        >
+          {blockedWallet ? (
+            <>
+              <Text variant="bodySmall" tone="secondary">
+                {blockedWallet.reason === 'holds-funds'
+                  ? `Your ${blockedWallet.title} wallet still holds funds (including any pending amount). Send everything out to another wallet first, then you can turn it off.`
+                  : 'At least one wallet has to stay on. Turn on another wallet first.'}
+              </Text>
+              {blockedWallet.reason === 'holds-funds' ? (
+                <Button
+                  label="Send Funds Out"
+                  fullWidth
+                  onPress={() => {
+                    const from = blockedWallet.protocol;
+                    setBlockedWallet(null);
+                    router.push({ pathname: '/wallet/send', params: { from } });
+                  }}
+                />
+              ) : null}
+              <Button
+                label="Close"
+                variant="secondary"
+                fullWidth
+                onPress={() => setBlockedWallet(null)}
+              />
+            </>
+          ) : null}
+        </BottomSheet>
 
         <SyncStatusSheet
           visible={syncOpen}

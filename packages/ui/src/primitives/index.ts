@@ -1,3 +1,6 @@
+export * from './Text.js';
+export * from './SettingsRow.js';
+export * from './SegmentedControl.js';
 export * from './Card.js';
 export * from './Button.js';
 export * from './ScreenHeader.js';

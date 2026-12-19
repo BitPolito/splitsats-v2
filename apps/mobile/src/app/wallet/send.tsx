@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatAssetAmount, useBalances } from '@splitsats/app-state';
 import {
@@ -10,20 +10,23 @@ import {
   ProtocolBadge,
   ScreenTransition,
   StackScreenHeader,
+  Text,
   type UiProtocolId,
   useTheme,
 } from '@splitsats/ui';
 
-/** Self-Custodial Send / Paste Invoice / Scan QR Modal Screen across all 5 protocols. */
+/** Self-Custodial Send / Paste Invoice / Scan QR Modal Screen across the user's enabled wallets. */
 export default function WalletSendScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
   const { wallets } = useBalances();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const initialSource = wallets.find((w) => w.protocol === from)?.protocol ?? 'spark';
 
   const [destination, setDestination] = useState('');
   const [amountInput, setAmountInput] = useState('');
-  const [sourceProtocol, setSourceProtocol] = useState<UiProtocolId>('spark');
+  const [sourceProtocol, setSourceProtocol] = useState<UiProtocolId>(initialSource);
   const [sent, setSent] = useState(false);
 
   const selectedWallet = wallets.find((w) => w.protocol === sourceProtocol) ?? wallets[0];
@@ -50,7 +53,11 @@ export default function WalletSendScreen() {
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <StackScreenHeader
           title="Send / Scan"
-          subtitle="Detects BOLT11, Ark, Spark, Liquid & RGB"
+          subtitle={
+            wallets.length > 0
+              ? `Pay from ${wallets.map((w) => w.title).join(', ')}`
+              : 'No wallets turned on'
+          }
           onBack={() => router.back()}
         />
 
@@ -65,12 +72,10 @@ export default function WalletSendScreen() {
           {sent ? (
             <Card>
               <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}>
-                <Text style={{ fontSize: 18, fontWeight: '800', color: theme.colors.success }}>
+                <Text variant="heading" tone="success">
                   Payment Sent!
                 </Text>
-                <Text
-                  style={{ fontSize: 13, color: theme.colors.textSecondary, textAlign: 'center' }}
-                >
+                <Text variant="bodySmall" tone="secondary" align={'center'}>
                   Broadcasted from your self-custodial {selectedWallet?.title ?? 'embedded'} wallet.
                 </Text>
                 <Button
@@ -85,13 +90,7 @@ export default function WalletSendScreen() {
             <>
               <Card>
                 <View style={{ gap: 12 }}>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '700',
-                      color: theme.colors.textSecondary,
-                    }}
-                  >
+                  <Text variant="captionStrong" tone="secondary">
                     RECIPIENT / INVOICE
                   </Text>
 
@@ -115,7 +114,7 @@ export default function WalletSendScreen() {
 
                   {detectedProtocol ? (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                      <Text style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                      <Text variant="caption" tone="secondary">
                         Detected target:
                       </Text>
                       <ProtocolBadge protocol={detectedProtocol} />
@@ -126,9 +125,7 @@ export default function WalletSendScreen() {
 
               <Card>
                 <View style={{ gap: 10 }}>
-                  <Text
-                    style={{ fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary }}
-                  >
+                  <Text variant="captionStrong" tone="secondary">
                     AMOUNT (SATS OR USDT)
                   </Text>
                   <TextInput
@@ -155,9 +152,7 @@ export default function WalletSendScreen() {
 
               <Card>
                 <View style={{ gap: 10 }}>
-                  <Text
-                    style={{ fontSize: 12, fontWeight: '700', color: theme.colors.textSecondary }}
-                  >
+                  <Text variant="captionStrong" tone="secondary">
                     PAY FROM EMBEDDED WALLET
                   </Text>
                   <View style={{ gap: 8 }}>
@@ -184,14 +179,7 @@ export default function WalletSendScreen() {
                           }}
                         >
                           <ProtocolBadge protocol={w.protocol} label={w.title} />
-                          <Text
-                            style={{
-                              fontFamily: theme.typography.fontFamilyMono,
-                              fontSize: 12,
-                              fontWeight: '700',
-                              color: theme.colors.textPrimary,
-                            }}
-                          >
+                          <Text variant="amount">
                             {formatAssetAmount(w.primaryAsset, w.primarySpendable)}
                           </Text>
                         </Pressable>

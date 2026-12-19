@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSplitSatsStore } from '../context.js';
 import { buildRoutesForDebt } from '../defaults.js';
+import { filterEnabledWallets } from '../wallet-selection.js';
 import type { SettleExecutionStatus } from '../types.js';
 
 /**
@@ -25,8 +26,10 @@ export function useSettleFlow(groupOrDebtId?: string) {
 
   const routes = useMemo(() => {
     if (!debt) return [];
-    return buildRoutesForDebt(debt, snapshot.wallets);
-  }, [debt, snapshot.wallets]);
+    const enabledWallets = filterEnabledWallets(snapshot.wallets, snapshot.walletSelection);
+    const enabled = new Set(enabledWallets.map((w) => w.protocol));
+    return buildRoutesForDebt(debt, enabledWallets).filter((r) => enabled.has(r.sourceProtocol));
+  }, [debt, snapshot.wallets, snapshot.walletSelection]);
 
   const defaultRouteId = useMemo(
     () => routes.find((r) => r.isAffordable)?.id ?? routes[0]?.id ?? '',

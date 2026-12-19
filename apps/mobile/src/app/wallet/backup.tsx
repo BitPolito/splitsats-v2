@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useWalletBackup } from '@splitsats/app-state';
+import { RecoveryWordGrid } from '../../components/RecoveryWordGrid.js';
 import {
   Button,
   Card,
@@ -10,10 +11,11 @@ import {
   HealthBanner,
   ScreenTransition,
   StackScreenHeader,
+  Text,
   useTheme,
 } from '@splitsats/ui';
 
-/** Progressive 12-Word BIP-39 Seed Backup Screen protecting all 5 wallets + Nostr NIP-06 identity. */
+/** Shows the app's single recovery phrase (all wallets + Nostr NIP-06 identity), hidden until revealed. */
 export default function SeedBackupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -27,7 +29,7 @@ export default function SeedBackupScreen() {
       <View style={{ flex: 1, paddingTop: insets.top }}>
         <StackScreenHeader
           title="Recovery Phrase"
-          subtitle="Single BIP-39 seed for Nostr + all 5 wallets"
+          subtitle="One phrase for all your wallets and your Nostr identity"
           onBack={() => router.back()}
         />
 
@@ -41,65 +43,25 @@ export default function SeedBackupScreen() {
         >
           {!recoveryWords || recoveryWords.length === 0 ? (
             <EmptyState
-              title="No recovery phrase initialized"
-              subtitle="Once your hardware-backed BIP-39 seed is created or imported via Keyring, your 12-word backup will appear here."
+              title="No recovery phrase yet"
+              subtitle="Create or restore your recovery phrase when you set up SplitSats. It will appear here."
             />
           ) : (
             <>
               <HealthBanner
                 tone={seedBackedUp ? 'success' : 'warning'}
                 title={
-                  seedBackedUp
-                    ? 'Recovery phrase verified ✓'
-                    : 'Write these words on paper offline'
+                  seedBackedUp ? 'Recovery phrase verified ✓' : 'Write these words on paper offline'
                 }
-                subtitle="SplitSats has zero servers. Only this phrase can recover your Ark, Spark, Lightning, Liquid, and RGB funds."
+                subtitle="SplitSats has zero servers. Only this phrase can recover all your wallets and your Nostr identity."
               />
 
               <Card>
                 <View style={{ gap: 14 }}>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                    {recoveryWords.map((word, idx) => (
-                      <View
-                        key={`${idx}-${word}`}
-                        style={{
-                          width: '31%',
-                          paddingVertical: 10,
-                          paddingHorizontal: 10,
-                          borderRadius: theme.radii.sm,
-                          backgroundColor: theme.colors.surfaceMuted,
-                          borderWidth: 1,
-                          borderColor: theme.colors.border,
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          gap: 6,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontFamily: theme.typography.fontFamilyMono,
-                            fontSize: 11,
-                            color: theme.colors.textSecondary,
-                          }}
-                        >
-                          {idx + 1}.
-                        </Text>
-                        <Text
-                          style={{
-                            fontFamily: theme.typography.fontFamilyMono,
-                            fontSize: 12,
-                            fontWeight: '700',
-                            color: theme.colors.textPrimary,
-                          }}
-                        >
-                          {revealed ? word : '•••••'}
-                        </Text>
-                      </View>
-                    ))}
-                  </View>
+                  <RecoveryWordGrid words={recoveryWords} revealed={revealed} />
 
                   <Button
-                    label={revealed ? 'Hide Words' : 'Reveal Recovery Phrase (Biometrics)'}
+                    label={revealed ? 'Hide Words' : 'Reveal Recovery Phrase'}
                     variant="secondary"
                     fullWidth
                     onPress={() => setRevealed((v) => !v)}

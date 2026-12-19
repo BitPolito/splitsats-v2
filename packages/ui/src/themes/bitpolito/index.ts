@@ -1,8 +1,11 @@
 import type { ThemeContract } from '../../theme-contract/index.js';
+import { DEFAULT_TYPE_SCALE, FONT_STACKS } from '../../theme-contract/typography.js';
 
 export const bitpolitoTheme: ThemeContract = {
   id: 'bitpolito-dark',
   name: 'BitPolito Dark',
+  shortName: 'BitPolito Dark',
+  tagline: 'Obsidian & cobalt',
   description: 'Deep obsidian canvas with BitPolito cobalt hero and luminous dark surfaces',
   mode: 'dark',
   colors: {
@@ -13,6 +16,7 @@ export const bitpolitoTheme: ThemeContract = {
     textPrimary: '#F8FAFC',
     textSecondary: '#9CA8C2',
     accent: '#3B66FF',
+    accentText: '#8FA8FF',
     accentSecondary: '#001CE0',
     accentContrast: '#FFFFFF',
     brandMarkBg: '#001CE0',
@@ -52,9 +56,10 @@ export const bitpolitoTheme: ThemeContract = {
   borders: { cardWidth: 1, activeWidth: 2 },
   spacing: { xs: 4, sm: 8, md: 16, lg: 20, xl: 28 },
   typography: {
-    fontFamilySans: 'System',
-    fontFamilyDisplay: 'System',
-    fontFamilyMono: 'Menlo',
+    fontFamilySans: FONT_STACKS.sans,
+    fontFamilyDisplay: FONT_STACKS.sans,
+    fontFamilyMono: FONT_STACKS.mono,
+    scale: DEFAULT_TYPE_SCALE,
   },
   shadows: {
     card: { color: '#000000', offsetX: 0, offsetY: 4, opacity: 0.25, radius: 14, elevation: 3 },
