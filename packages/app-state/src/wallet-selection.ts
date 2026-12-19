@@ -87,6 +87,18 @@ export function getDefaultOnboardingPick(
   return recommended ? [recommended.protocol] : [];
 }
 
+/** Toggles a draft wallet choice without allowing a funded wallet to be hidden. */
+export function toggleOnboardingDraftPick(
+  picked: readonly ProtocolId[],
+  protocol: ProtocolId,
+  wallets: readonly WalletProtocolItem[]
+): ProtocolId[] {
+  if (walletHoldsFunds(wallets.find((w) => w.protocol === protocol))) return [...picked];
+  return picked.includes(protocol)
+    ? picked.filter((p) => p !== protocol)
+    : [...picked, protocol];
+}
+
 /**
  * Wallets that are switched off (or unavailable) but still hold funds — e.g. a payment that arrived
  * at an old address after the wallet was disabled. The UI must surface these, never hide them.

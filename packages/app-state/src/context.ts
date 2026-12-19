@@ -23,9 +23,11 @@ import type {
   WalletToggleResult,
 } from './types.js';
 import {
+  getDefaultOnboardingPick,
   getDisableBlockReason,
   resolveOnboardingPick,
   sanitizeWalletPick,
+  toggleOnboardingDraftPick,
 } from './wallet-selection.js';
 
 export interface SplitSatsStoreValue {
@@ -41,6 +43,9 @@ export interface SplitSatsStoreValue {
   markDebtSettled: (debtId: string, queuedOffline: boolean) => void;
   /** Saves the first-run wallet pick (funded wallets are always kept on) and marks onboarding as done. */
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
+  /** Session-local first-run choices, retained when the picker is left and reopened. */
+  walletSelectionDraft: readonly ProtocolId[];
+  toggleWalletSelectionDraft: (protocol: ProtocolId) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
   /** The single recovery phrase behind every wallet. */
@@ -96,6 +101,14 @@ export function SplitSatsStateProvider({
       ? { ...base, walletSelection: { ...base.walletSelection, availableProtocols } }
       : base;
   });
+
+  const [walletSelectionDraft, setWalletSelectionDraft] = useState<ProtocolId[]>(() =>
+    getDefaultOnboardingPick(
+      snapshot.wallets.filter((wallet) =>
+        snapshot.walletSelection.availableProtocols.includes(wallet.protocol)
+      )
+    )
+  );
 
   const availableKey = availableProtocols?.join(',');
   useEffect(() => {
@@ -253,6 +266,13 @@ export function SplitSatsStateProvider({
     }));
   }, []);
 
+  const toggleWalletSelectionDraft = useCallback(
+    (protocol: ProtocolId) => {
+      setWalletSelectionDraft((prev) => toggleOnboardingDraftPick(prev, protocol, snapshot.wallets));
+    },
+    [snapshot.wallets]
+  );
+
   const completeWalletOnboarding = useCallback((enabled: readonly ProtocolId[]) => {
     setSnapshot((prev) => ({
       ...prev,
@@ -371,6 +391,8 @@ export function SplitSatsStateProvider({
       addExpense,
       markDebtSettled,
       completeWalletOnboarding,
+      walletSelectionDraft,
+      toggleWalletSelectionDraft,
       setWalletEnabled,
       recoveryPhrase,
     }),
@@ -386,6 +408,8 @@ export function SplitSatsStateProvider({
       addExpense,
       markDebtSettled,
       completeWalletOnboarding,
+      walletSelectionDraft,
+      toggleWalletSelectionDraft,
       setWalletEnabled,
       recoveryPhrase,
     ]

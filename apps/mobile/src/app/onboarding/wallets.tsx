@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import {
   formatAssetAmount,
-  getDefaultOnboardingPick,
   useWalletSelection,
   type WalletProtocolItem,
 } from '@splitsats/app-state';
@@ -24,11 +23,13 @@ const WALLET_DESCRIPTIONS: Record<WalletId, string> = {
 /** First-run wallet picker — lists implemented wallets and saves which ones the user wants. */
 export default function OnboardingWalletsScreen() {
   const router = useRouter();
-  const { options, onboardingComplete, completeWalletOnboarding } = useWalletSelection();
-
-  const [picked, setPicked] = useState<WalletId[]>(() =>
-    getDefaultOnboardingPick(options.map((o) => o.wallet))
-  );
+  const {
+    options,
+    onboardingComplete,
+    walletSelectionDraft: picked,
+    toggleWalletSelectionDraft,
+    completeWalletOnboarding,
+  } = useWalletSelection();
 
   useEffect(() => {
     if (onboardingComplete) {
@@ -42,9 +43,7 @@ export default function OnboardingWalletsScreen() {
   const toggle = (protocol: WalletId) => {
     // A wallet that already holds funds (e.g. after a seed restore) can't be hidden.
     if (fundedIds.includes(protocol)) return;
-    setPicked((prev) =>
-      prev.includes(protocol) ? prev.filter((p) => p !== protocol) : [...prev, protocol]
-    );
+    toggleWalletSelectionDraft(protocol);
   };
 
   const selectedCount = new Set([...picked, ...fundedIds]).size;
