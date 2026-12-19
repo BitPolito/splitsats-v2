@@ -34,7 +34,11 @@ export default function OnboardingWelcomeScreen() {
   const phrase = useRecoveryPhrase();
 
   useEffect(() => {
-    if (onboardingComplete) router.replace('/(tabs)');
+    if (onboardingComplete) {
+      // Also clear the stack when a no-wallet build skips the picker entirely.
+      router.dismissAll();
+      router.replace('/(tabs)');
+    }
   }, [onboardingComplete, router]);
 
   return (
