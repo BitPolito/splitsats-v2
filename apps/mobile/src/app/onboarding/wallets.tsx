@@ -7,7 +7,10 @@ import {
 } from '@splitsats/app-state';
 import { Button, Card, EmptyState, Text } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
-import { onboardingStepCount } from '../../components/onboarding-steps.js';
+import {
+  normalizeOnboardingFlow,
+  onboardingStepCount,
+} from '../../components/onboarding-steps.js';
 import { WalletToggleRow } from '../../components/WalletToggleRow.js';
 
 type WalletId = WalletProtocolItem['protocol'];
@@ -33,7 +36,9 @@ export default function OnboardingWalletsScreen() {
     toggleWalletSelectionDraft,
     completeWalletOnboarding,
   } = useWalletSelection();
-  const totalSteps = onboardingStepCount(flow ?? 'existing', hasAvailableWallets);
+  const totalSteps = hasAvailableWallets
+    ? onboardingStepCount(normalizeOnboardingFlow(flow), true)
+    : 1;
 
   useEffect(() => {
     if (onboardingComplete) {
@@ -60,7 +65,7 @@ export default function OnboardingWalletsScreen() {
 
   return (
     <OnboardingFrame
-      step={totalSteps - 1}
+      step={hasAvailableWallets ? totalSteps - 1 : 0}
       totalSteps={totalSteps}
       footer={
         <>

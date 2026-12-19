@@ -44,6 +44,7 @@ export default function OnboardingWelcomeScreen() {
         phrase.status === 'ready' ? 'existing' : 'create',
         hasAvailableWallets
       )}
+      {...(phrase.status === 'ready' ? {} : { progressLabel: 'Welcome' })}
       centered
       footer={
         phrase.status === 'ready' ? (

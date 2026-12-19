@@ -7,6 +7,8 @@ export interface OnboardingFrameProps {
   /** Zero-based index of the current step, used for the accessible label and decorative dots. */
   step: number;
   totalSteps: number;
+  /** Branch-neutral label for Welcome before the user chooses Create or Restore. */
+  progressLabel?: string;
   /** Scrollable body content. */
   children: React.ReactNode;
   /** Primary action(s), pinned above the bottom safe area. */
@@ -19,6 +21,7 @@ export interface OnboardingFrameProps {
 export function OnboardingFrame({
   step,
   totalSteps,
+  progressLabel,
   children,
   footer,
   centered = false,
@@ -37,25 +40,27 @@ export function OnboardingFrame({
         }}
       >
         <Text variant="caption" tone="secondary">
-          {`Step ${step + 1} of ${totalSteps}`}
+          {progressLabel ?? `Step ${step + 1} of ${totalSteps}`}
         </Text>
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-          style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}
-        >
-          {Array.from({ length: totalSteps }, (_, idx) => (
-            <View
-              key={idx}
-              style={{
-                width: idx === step ? 20 : 6,
-                height: 6,
-                borderRadius: theme.radii.xs,
-                backgroundColor: idx === step ? theme.colors.accent : theme.colors.border,
-              }}
-            />
-          ))}
-        </View>
+        {!progressLabel ? (
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}
+          >
+            {Array.from({ length: totalSteps }, (_, idx) => (
+              <View
+                key={idx}
+                style={{
+                  width: idx === step ? 20 : 6,
+                  height: 6,
+                  borderRadius: theme.radii.xs,
+                  backgroundColor: idx === step ? theme.colors.accent : theme.colors.border,
+                }}
+              />
+            ))}
+          </View>
+        ) : null}
       </View>
 
       <ScrollView
