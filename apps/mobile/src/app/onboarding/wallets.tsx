@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   formatAssetAmount,
   useWalletSelection,
@@ -7,6 +7,7 @@ import {
 } from '@splitsats/app-state';
 import { Button, Card, EmptyState, Text } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
+import { onboardingStepCount } from '../../components/onboarding-steps.js';
 import { WalletToggleRow } from '../../components/WalletToggleRow.js';
 
 type WalletId = WalletProtocolItem['protocol'];
@@ -23,13 +24,16 @@ const WALLET_DESCRIPTIONS: Record<WalletId, string> = {
 /** First-run wallet picker — lists implemented wallets and saves which ones the user wants. */
 export default function OnboardingWalletsScreen() {
   const router = useRouter();
+  const { flow } = useLocalSearchParams<{ flow?: 'create' | 'restore' }>();
   const {
     options,
+    hasAvailableWallets,
     onboardingComplete,
     walletSelectionDraft: picked,
     toggleWalletSelectionDraft,
     completeWalletOnboarding,
   } = useWalletSelection();
+  const totalSteps = onboardingStepCount(flow ?? 'existing', hasAvailableWallets);
 
   useEffect(() => {
     if (onboardingComplete) {
@@ -56,8 +60,8 @@ export default function OnboardingWalletsScreen() {
 
   return (
     <OnboardingFrame
-      step={1}
-      totalSteps={2}
+      step={totalSteps - 1}
+      totalSteps={totalSteps}
       footer={
         <>
           <Button

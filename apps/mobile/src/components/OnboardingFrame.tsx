@@ -1,10 +1,10 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '@splitsats/ui';
+import { Text, useTheme } from '@splitsats/ui';
 
 export interface OnboardingFrameProps {
-  /** Zero-based index of the current step, used for the progress dots. */
+  /** Zero-based index of the current step, used for the accessible label and decorative dots. */
   step: number;
   totalSteps: number;
   /** Scrollable body content. */
@@ -29,27 +29,33 @@ export function OnboardingFrame({
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background, paddingTop: insets.top }}>
       <View
-        accessibilityRole="progressbar"
-        accessibilityLabel={`Step ${step + 1} of ${totalSteps}`}
         style={{
-          flexDirection: 'row',
-          justifyContent: 'center',
-          gap: 6,
+          alignItems: 'center',
+          gap: theme.spacing.sm,
           paddingTop: theme.spacing.md,
           paddingBottom: theme.spacing.sm,
         }}
       >
-        {Array.from({ length: totalSteps }, (_, idx) => (
-          <View
-            key={idx}
-            style={{
-              width: idx === step ? 20 : 6,
-              height: 6,
-              borderRadius: theme.radii.xs,
-              backgroundColor: idx === step ? theme.colors.accent : theme.colors.border,
-            }}
-          />
-        ))}
+        <Text variant="caption" tone="secondary">
+          {`Step ${step + 1} of ${totalSteps}`}
+        </Text>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}
+        >
+          {Array.from({ length: totalSteps }, (_, idx) => (
+            <View
+              key={idx}
+              style={{
+                width: idx === step ? 20 : 6,
+                height: 6,
+                borderRadius: theme.radii.xs,
+                backgroundColor: idx === step ? theme.colors.accent : theme.colors.border,
+              }}
+            />
+          ))}
+        </View>
       </View>
 
       <ScrollView
