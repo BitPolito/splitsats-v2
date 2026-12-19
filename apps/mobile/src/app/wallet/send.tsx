@@ -43,10 +43,12 @@ export default function WalletSendScreen() {
             ? 'spark'
             : null;
 
+  // Spark has its own send flow with a live fee and review step; hand the destination over to it.
+  const continueInSpark = selectedWallet?.protocol === 'spark';
   const canSend =
     destination.trim().length > 0 &&
-    amountInput.trim().length > 0 &&
-    (selectedWallet?.primarySpendable ?? 0n) > 0n;
+    (continueInSpark ||
+      (amountInput.trim().length > 0 && (selectedWallet?.primarySpendable ?? 0n) > 0n));
 
   return (
     <ScreenTransition variant="modal" style={{ backgroundColor: theme.colors.background }}>
@@ -214,11 +216,18 @@ export default function WalletSendScreen() {
             }}
           >
             <Button
-              label={`Send from ${selectedWallet?.title ?? 'Wallet'}`}
+              label={continueInSpark ? 'Continue with Spark' : `Send from ${selectedWallet?.title ?? 'Wallet'}`}
               variant="primary"
               fullWidth
               disabled={!canSend}
-              onPress={() => setSent(true)}
+              onPress={() =>
+                continueInSpark
+                  ? router.replace({
+                      pathname: '/wallet/spark/send',
+                      params: { destination: destination.trim() },
+                    })
+                  : setSent(true)
+              }
             />
           </View>
         ) : null}

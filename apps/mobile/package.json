@@ -5,6 +5,7 @@
   "description": "Thin Expo Prebuild mobile shell wiring @splitsats/core, wallet adapters, @splitsats/app-state, and @splitsats/ui",
   "main": "index.ts",
   "dependencies": {
+    "@buildonspark/spark-sdk": "0.17.0",
     "@expo/metro-runtime": "^5.0.0",
     "@splitsats/app-state": "workspace:*",
     "@splitsats/core": "workspace:*",
@@ -15,7 +16,9 @@
     "@splitsats/wallet-liquid": "workspace:*",
     "@splitsats/wallet-rgb": "workspace:*",
     "@splitsats/wallet-spark": "workspace:*",
+    "buffer": "^6.0.3",
     "expo": "^53.0.0",
+    "expo-clipboard": "~7.1.5",
     "expo-constants": "^17.1.0",
     "expo-linking": "^7.1.0",
     "expo-router": "^5.0.0",
