@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 import { ProtocolBadge, Text, type UiProtocolId, useTheme } from '@splitsats/ui';
 
 export interface WalletToggleRowProps {
@@ -57,21 +57,17 @@ export function WalletToggleRow({
           </Text>
         ) : null}
       </View>
-      <View
-        style={{
-          paddingHorizontal: 10,
-          paddingVertical: 6,
-          borderRadius: theme.radii.xs,
-          backgroundColor: enabled ? theme.colors.accent : theme.colors.surfaceMuted,
-        }}
-      >
-        <Text
-          variant="label"
-          style={{ color: enabled ? theme.colors.accentContrast : theme.colors.textSecondary }}
-        >
-          {enabled ? 'ON' : 'OFF'}
-        </Text>
-      </View>
+      <Switch
+        accessible={false}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+        pointerEvents="none"
+        value={enabled}
+        onValueChange={onPress}
+        trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
+        thumbColor={theme.colors.accentContrast}
+        ios_backgroundColor={theme.colors.surfaceMuted}
+      />
     </Pressable>
   );
 }
