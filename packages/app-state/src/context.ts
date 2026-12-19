@@ -19,6 +19,7 @@ import type {
   DisplayUnit,
   NewExpenseInput,
   NewGroupInput,
+  WalletSelectionState,
   WalletToggleResult,
 } from './types.js';
 import {
@@ -71,6 +72,8 @@ export interface SplitSatsStateProviderProps {
    * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
    */
   keyring?: RecoveryPhraseKeyring;
+  /** Receives selection changes so the composition root can persist non-sensitive onboarding state. */
+  onWalletSelectionChange?: (selection: WalletSelectionState) => void;
   children: React.ReactNode;
 }
 
@@ -82,6 +85,7 @@ export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
   keyring: keyringProp,
+  onWalletSelectionChange,
   children,
 }: SplitSatsStateProviderProps) {
   const [fallbackKeyring] = useState(() => createRecoveryPhraseKeyring(createMemorySeedPort()));
@@ -103,6 +107,10 @@ export function SplitSatsStateProvider({
         : { ...prev, walletSelection: { ...prev.walletSelection, availableProtocols: next } }
     );
   }, [availableKey]);
+
+  useEffect(() => {
+    onWalletSelectionChange?.(snapshot.walletSelection);
+  }, [onWalletSelectionChange, snapshot.walletSelection]);
 
   const setDisplayUnit = useCallback((unit: DisplayUnit) => {
     setSnapshot((prev) => ({
