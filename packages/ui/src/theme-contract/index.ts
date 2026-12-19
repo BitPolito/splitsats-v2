@@ -71,7 +71,7 @@ export interface ThemeContract {
     danger: string;
     dangerBg: string;
     border: string;
-    /** Track behind an off toggle; must reach 3:1 against surface. Thumb stays platform-native. */
+    /** Track behind an off toggle; must reach 3:1 against surface. */
     toggleTrackOff: string;
     dockSurface: string;
     dockBorder: string;
