@@ -25,6 +25,7 @@ import type {
 import {
   getDefaultOnboardingPick,
   getDisableBlockReason,
+  reconcileOnboardingDraftPick,
   resolveOnboardingPick,
   sanitizeWalletPick,
   toggleOnboardingDraftPick,
@@ -111,15 +112,22 @@ export function SplitSatsStateProvider({
   );
 
   const availableKey = availableProtocols?.join(',');
+  const previousAvailableKey = useRef(snapshot.walletSelection.availableProtocols.join(','));
   useEffect(() => {
     if (availableKey === undefined) return;
+    const previousKey = previousAvailableKey.current;
+    const previous = previousKey === '' ? [] : (previousKey.split(',') as ProtocolId[]);
     const next = availableKey === '' ? [] : (availableKey.split(',') as ProtocolId[]);
+    setWalletSelectionDraft((prev) =>
+      reconcileOnboardingDraftPick(prev, snapshot.wallets, previous, next)
+    );
     setSnapshot((prev) =>
       prev.walletSelection.availableProtocols.join(',') === availableKey
         ? prev
         : { ...prev, walletSelection: { ...prev.walletSelection, availableProtocols: next } }
     );
-  }, [availableKey]);
+    previousAvailableKey.current = availableKey;
+  }, [availableKey, snapshot.wallets]);
 
   useEffect(() => {
     onWalletSelectionChange?.(snapshot.walletSelection);
@@ -268,9 +276,16 @@ export function SplitSatsStateProvider({
 
   const toggleWalletSelectionDraft = useCallback(
     (protocol: ProtocolId) => {
-      setWalletSelectionDraft((prev) => toggleOnboardingDraftPick(prev, protocol, snapshot.wallets));
+      setWalletSelectionDraft((prev) =>
+        toggleOnboardingDraftPick(
+          prev,
+          protocol,
+          snapshot.wallets,
+          snapshot.walletSelection.availableProtocols
+        )
+      );
     },
-    [snapshot.wallets]
+    [snapshot.wallets, snapshot.walletSelection.availableProtocols]
   );
 
   const completeWalletOnboarding = useCallback((enabled: readonly ProtocolId[]) => {

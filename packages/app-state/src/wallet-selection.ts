@@ -87,13 +87,32 @@ export function getDefaultOnboardingPick(
   return recommended ? [recommended.protocol] : [];
 }
 
-/** Toggles a draft wallet choice without allowing a funded wallet to be hidden. */
-export function toggleOnboardingDraftPick(
+/** Reconciles a draft when wallet availability changes without erasing an intentional empty pick. */
+export function reconcileOnboardingDraftPick(
   picked: readonly ProtocolId[],
-  protocol: ProtocolId,
-  wallets: readonly WalletProtocolItem[]
+  wallets: readonly WalletProtocolItem[],
+  previousAvailable: readonly ProtocolId[],
+  nextAvailable: readonly ProtocolId[]
 ): ProtocolId[] {
-  if (walletHoldsFunds(wallets.find((w) => w.protocol === protocol))) return [...picked];
+  const nextWallets = wallets.filter((w) => nextAvailable.includes(w.protocol));
+  const sanitized = sanitizeWalletPick(picked, nextAvailable);
+  if (nextWallets.length === 0) return sanitized;
+  const availabilityArrived = previousAvailable.length === 0 && picked.length === 0;
+  const selectionDisappeared = picked.length > 0 && sanitized.length === 0;
+  return availabilityArrived || selectionDisappeared
+    ? getDefaultOnboardingPick(nextWallets)
+    : sanitized;
+}
+
+/** Toggles a draft wallet choice without allowing unavailable or funded wallets to be changed. */
+export function toggleOnboardingDraftPick<T extends readonly ProtocolId[]>(
+  picked: T,
+  protocol: ProtocolId,
+  wallets: readonly WalletProtocolItem[],
+  availableProtocols: readonly ProtocolId[]
+): T | ProtocolId[] {
+  if (!availableProtocols.includes(protocol)) return picked;
+  if (walletHoldsFunds(wallets.find((w) => w.protocol === protocol))) return picked;
   return picked.includes(protocol)
     ? picked.filter((p) => p !== protocol)
     : [...picked, protocol];
