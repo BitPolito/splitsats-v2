@@ -12,7 +12,11 @@ export default {
   web: {
     bundler: 'metro',
   },
-  plugins: ['expo-router', ['expo-secure-store', { configureAndroidBackup: true, faceIDPermission: false }]],
+  plugins: [
+    'expo-router',
+    ['expo-secure-store', { configureAndroidBackup: true, faceIDPermission: false }],
+    ['./plugins/with-ios-deployment-target', { target: '15.1' }],
+  ],
   experiments: {
     typedRoutes: false,
   },
