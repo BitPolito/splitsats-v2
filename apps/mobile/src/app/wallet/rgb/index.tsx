@@ -139,41 +139,13 @@ export default function RgbWalletScreen() {
             />
           ) : null}
 
-          {rgb.phase === 'needs-setup' ? (
-            <>
-              <Card>
-                <View style={{ gap: 10 }}>
-                  <Text accessibilityRole="header" variant="title">
-                    Hold USDT on Bitcoin, privately
-                  </Text>
-                  <Text variant="body" tone="secondary">
-                    RGB keeps stablecoins on your own Bitcoin outputs. Transfers go straight to the
-                    person you pay; no exchange or custodian holds your funds.
-                  </Text>
-                  <View style={{ gap: 6, paddingTop: 4 }}>
-                    <Text variant="bodySmall">
-                      • First, set up your recovery phrase. One phrase backs up every wallet in SplitSats.
-                    </Text>
-                    <Text variant="bodySmall">
-                      • You'll need a little BTC to pay network fees.
-                    </Text>
-                  </View>
-                </View>
-              </Card>
-              <Button
-                label={busy === 'create' ? 'Creating…' : 'Create Recovery Phrase'}
-                fullWidth
-                disabled={busy !== null}
-                onPress={() => void run('create', () => rgb.createWallet(), () => router.push('/wallet/backup'))}
-              />
-              <Button
-                label="Restore From Recovery Phrase"
-                variant="secondary"
-                fullWidth
-                disabled={busy !== null}
-                onPress={() => router.push('/wallet/rgb/restore')}
-              />
-            </>
+          {rgb.phase === 'needs-phrase' ? (
+            <EmptyState
+              title="Set up your recovery phrase first"
+              subtitle="One phrase backs up every wallet in SplitSats, RGB included. Create or restore it, and your RGB wallet opens on it."
+              actionLabel="Set Up Recovery Phrase"
+              onPressAction={() => router.push('/onboarding')}
+            />
           ) : null}
 
           {rgb.phase === 'ready' && overview ? (

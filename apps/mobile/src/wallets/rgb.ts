@@ -4,17 +4,13 @@
  * Builds the `RgbWalletController` that app-state drives, on top of @splitsats/wallet-rgb and the
  * platform engine (`rgb-engine.native.ts` on devices, the simulator on web).
  *
- * Seed custody: the recovery phrase is held in memory for this app session only, because the
- * SecureSeedPort adapter (expo-secure-store) has not landed yet. Until it does, users restore
- * with their 12 words after a restart; wallet data on disk is keyed by seed and is reused.
+ * Seed custody: the wallet has no phrase of its own. It opens on the app's single recovery phrase
+ * (core's RecoveryPhraseKeyring, kept in the platform vault): the root seed feeds
+ * `WalletProtocol.init`, and the words feed rgb-lib, which derives on its default paths
+ * (m/86'/coin'/0' for BTC, 827166'/827167' for assets; see core/keyring/derivation.ts).
  */
 
-import {
-  generateMnemonicWords,
-  isValidMnemonic,
-  mnemonicToRootSeed,
-  normalizeMnemonicWords,
-} from '@splitsats/core';
+import type { RecoveryPhraseKeyring } from '@splitsats/core';
 import type {
   RgbBitcoinNetwork,
   RgbDestinationPreview,
@@ -92,39 +88,45 @@ function createMemoryStorage(): StoragePort {
   };
 }
 
-export function createRgbController(): RgbWalletController {
+export function createRgbController(keyring: RecoveryPhraseKeyring): RgbWalletController {
   const network = resolveNetwork();
   const customEndpoints = resolveCustomEndpoints();
   const endpoints = resolveRgbEndpoints(customEndpoints);
   const storage = createMemoryStorage();
-  let mnemonic: string | null = null;
   let wallet: RgbWallet | null = null;
   let engine: RgbEngine | null = null;
+  let opening: Promise<void> | null = null;
 
-  const open = async (words: readonly string[]) => {
-    const phrase = normalizeMnemonicWords(words).join(' ');
-    const seed = await mnemonicToRootSeed(phrase);
-    if (wallet) await wallet.dispose();
-    mnemonic = phrase;
-    const next = createRgbWallet({
-      knownAssets: resolveKnownAssets(),
-      createEngine: async (ctx) => {
-        engine = await createPlatformRgbEngine({
-          network: ctx.network,
-          walletKey: ctx.walletKey,
-          endpoints: ctx.endpoints,
-          readMnemonic: () => mnemonic,
-        });
-        return engine;
-      },
-    });
-    await next.init({ seed, network, storage, customEndpoints });
-    seed.fill(0);
-    wallet = next;
+  const readMnemonic = (): string | null => {
+    const words = keyring.words();
+    return words ? words.join(' ') : null;
+  };
+
+  const openOnce = async () => {
+    if (!readMnemonic()) throw new Error('Set up your recovery phrase first');
+    const seed = await keyring.rootSeed();
+    try {
+      const next = createRgbWallet({
+        knownAssets: resolveKnownAssets(),
+        createEngine: async (ctx) => {
+          engine = await createPlatformRgbEngine({
+            network: ctx.network,
+            walletKey: ctx.walletKey,
+            endpoints: ctx.endpoints,
+            readMnemonic,
+          });
+          return engine;
+        },
+      });
+      await next.init({ seed, network, storage, customEndpoints });
+      wallet = next;
+    } finally {
+      seed.fill(0);
+    }
   };
 
   const requireWallet = (): RgbWallet => {
-    if (!wallet) throw new Error('Create or restore your RGB wallet first');
+    if (!wallet) throw new Error('The RGB wallet is not open yet');
     return wallet;
   };
 
@@ -135,25 +137,12 @@ export function createRgbController(): RgbWalletController {
       indexer: endpoints.indexerUrl ?? `${network} default`,
       proxy: endpoints.proxyEndpoint ?? `${network} default`,
     },
-    async hasWallet() {
-      return wallet !== null;
-    },
-    async createWallet() {
-      if (mnemonic) throw new Error('This device already has a recovery phrase');
-      const words = generateMnemonicWords();
-      await open(words);
-      return words;
-    },
-    async restoreWallet(words) {
-      if (mnemonic) throw new Error('This device already has a recovery phrase');
-      if (!isValidMnemonic(words)) throw new Error('That recovery phrase is not valid');
-      await open(words);
-    },
-    isValidRecoveryPhrase(words) {
-      return isValidMnemonic(words);
-    },
-    async getRecoveryWords() {
-      return mnemonic ? mnemonic.split(' ') : null;
+    async open() {
+      if (wallet) return;
+      opening ??= openOnce().finally(() => {
+        opening = null;
+      });
+      await opening;
     },
     async getOverview(options) {
       return requireWallet().getOverview(options);

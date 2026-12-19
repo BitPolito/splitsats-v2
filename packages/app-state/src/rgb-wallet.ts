@@ -111,17 +111,11 @@ export interface RgbWalletController {
   /** Indexer and proxy the wallet talks to, for display. */
   readonly endpoints: { indexer: string; proxy: string };
 
-  hasWallet(): Promise<boolean>;
   /**
-   * Creates the app's recovery phrase (and opens the wallet on it); returns the 12 words.
-   * Refuses when a phrase already exists, so it can never silently replace the app seed.
+   * Opens the wallet on the app's recovery phrase (the shared keyring). Call once the phrase is
+   * loaded; calling again is a no-op. Rejects when the device has no phrase yet.
    */
-  createWallet(): Promise<readonly string[]>;
-  /** Opens the wallet from an existing phrase. Refuses when a phrase already exists. */
-  restoreWallet(words: readonly string[]): Promise<void>;
-  isValidRecoveryPhrase(words: readonly string[]): boolean;
-  /** Recovery words of the open wallet (null when unavailable). */
-  getRecoveryWords(): Promise<readonly string[] | null>;
+  open(): Promise<void>;
 
   getOverview(options?: { skipSync?: boolean }): Promise<RgbOverview>;
   getBtcAddress(): Promise<string>;

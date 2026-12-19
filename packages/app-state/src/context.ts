@@ -1,5 +1,18 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { ProtocolId } from '@splitsats/wallet-contract';
+import {
+  createMemorySeedPort,
+  createRecoveryPhraseKeyring,
+  type RecoveryPhraseKeyring,
+} from '@splitsats/core';
 import { createEmptyAppSnapshot } from './defaults.js';
 import type {
   AppStateSnapshot,
@@ -33,6 +46,18 @@ export interface SplitSatsStoreValue {
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
   /** Live RGB wallet runtime (phase `unavailable` when no controller was injected). */
   rgb: RgbRuntime;
+  /** The single recovery phrase behind every wallet. */
+  recoveryPhrase: RecoveryPhraseActions;
+}
+
+export interface RecoveryPhraseActions {
+  /** A new 12-word phrase, not saved. The same words until a phrase is saved. */
+  draft: () => string[];
+  /** Reads the vault again (after a load error). */
+  reload: () => void;
+  isValid: (words: readonly string[]) => boolean;
+  /** Saves the phrase to the vault; a saved phrase counts as backed up (verified or restored). */
+  save: (words: readonly string[]) => Promise<void>;
 }
 
 const SplitSatsStateContext = createContext<SplitSatsStoreValue | null>(null);
@@ -45,8 +70,16 @@ export interface SplitSatsStateProviderProps {
    * Overrides `initialSnapshot.walletSelection.availableProtocols` when provided.
    */
   availableProtocols?: readonly ProtocolId[];
-  /** RGB wallet implementation injected by the composition root (apps/mobile). */
+  /**
+   * RGB wallet injected by the composition root (apps/mobile). Build it on the same `keyring`: it
+   * opens once the phrase is loaded.
+   */
   rgbWallet?: RgbWalletController;
+  /**
+   * The app's recovery phrase vault, built by the composition root on top of the platform
+   * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
+   */
+  keyring?: RecoveryPhraseKeyring;
   children: React.ReactNode;
 }
 
@@ -58,8 +91,11 @@ export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
   rgbWallet,
+  keyring: keyringProp,
   children,
 }: SplitSatsStateProviderProps) {
+  const [fallbackKeyring] = useState(() => createRecoveryPhraseKeyring(createMemorySeedPort()));
+  const keyring = keyringProp ?? fallbackKeyring;
   const [snapshot, setSnapshot] = useState<AppStateSnapshot>(() => {
     const base = initialSnapshot ?? createEmptyAppSnapshot();
     return availableProtocols
@@ -262,21 +298,76 @@ export function SplitSatsStateProvider({
     [snapshot.walletSelection, snapshot.wallets]
   );
 
+  // A fixture snapshot that already settles the phrase (UI previews) skips the vault read.
+  const [loadsPhrase] = useState(() => snapshot.recoveryPhrase.status === 'loading');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  useEffect(() => {
+    if (!loadsPhrase) return;
+    let cancelled = false;
+    if (loadAttempt > 0) {
+      setSnapshot((prev) => ({ ...prev, recoveryPhrase: { status: 'loading', error: null } }));
+    }
+    keyring.load().then(
+      (words) => {
+        if (cancelled) return;
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryWords: words,
+          recoveryPhrase: { status: words ? 'ready' : 'none', error: null },
+          preferences: { ...prev.preferences, seedBackedUp: words !== null },
+        }));
+      },
+      (e: unknown) => {
+        if (cancelled) return;
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryPhrase: {
+            status: 'error',
+            error: e instanceof Error ? e.message : 'Could not read the recovery phrase',
+          },
+        }));
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [keyring, loadsPhrase, loadAttempt]);
+
+  // The unsaved new phrase lives here, so leaving and re-entering the create screen shows the
+  // same words. Dropped once a phrase is saved.
+  const draftRef = useRef<string[] | null>(null);
+
+  const recoveryPhrase = useMemo<RecoveryPhraseActions>(
+    () => ({
+      draft: () => {
+        if (!draftRef.current) draftRef.current = keyring.generate();
+        return [...draftRef.current];
+      },
+      reload: () => setLoadAttempt((n) => n + 1),
+      isValid: (words) => keyring.isValid(words),
+      save: async (words) => {
+        await keyring.save(words);
+        draftRef.current = null;
+        const saved = keyring.words();
+        setSnapshot((prev) => ({
+          ...prev,
+          recoveryWords: saved,
+          recoveryPhrase: { status: 'ready', error: null },
+          preferences: { ...prev.preferences, seedBackedUp: true },
+        }));
+      },
+    }),
+    [keyring]
+  );
+
   const rgbIndexer = rgbWallet?.endpoints.indexer ?? 'Not configured';
-  const rgb = useRgbRuntime(rgbWallet, {
+  const rgb = useRgbRuntime(rgbWallet, snapshot.recoveryPhrase.status, {
     onOverview: (overview: RgbOverview) => {
       setSnapshot((prev) => ({
         ...prev,
         wallets: prev.wallets.map((w) =>
           w.protocol === 'rgb' ? applyRgbOverview(w, overview, rgbIndexer) : w
         ),
-      }));
-    },
-    onRecoveryWords: (words, backedUp) => {
-      setSnapshot((prev) => ({
-        ...prev,
-        recoveryWords: words,
-        preferences: { ...prev.preferences, seedBackedUp: backedUp && words !== null },
       }));
     },
   });
@@ -296,6 +387,7 @@ export function SplitSatsStateProvider({
       completeWalletOnboarding,
       setWalletEnabled,
       rgb,
+      recoveryPhrase,
     }),
     [
       snapshot,
@@ -311,6 +403,7 @@ export function SplitSatsStateProvider({
       completeWalletOnboarding,
       setWalletEnabled,
       rgb,
+      recoveryPhrase,
     ]
   );
 

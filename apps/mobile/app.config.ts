@@ -14,6 +14,7 @@ export default {
   },
   plugins: [
     'expo-router',
+    ['expo-secure-store', { configureAndroidBackup: true, faceIDPermission: false }],
     ['./plugins/with-ios-build-settings', { target: '16.0' }],
     [
       './plugins/with-android-build-settings',

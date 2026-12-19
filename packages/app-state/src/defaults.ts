@@ -103,6 +103,7 @@ export function createEmptyAppSnapshot(): AppStateSnapshot {
     },
     incomingRgb: null,
     recoveryWords: null,
+    recoveryPhrase: { status: 'loading', error: null },
   };
 }
 

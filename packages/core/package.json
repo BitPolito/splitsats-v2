@@ -6,6 +6,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
+    "@scure/bip32": "^2.5.0",
     "@scure/bip39": "^2.5.0",
     "@splitsats/wallet-contract": "workspace:*"
   },
