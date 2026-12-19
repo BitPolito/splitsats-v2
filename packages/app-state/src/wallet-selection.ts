@@ -75,6 +75,19 @@ export function resolveOnboardingPick(
 }
 
 /**
+ * A low-friction first-run default: funded wallets stay visible; otherwise recommend Lightning,
+ * falling back to the first implemented wallet in builds without it.
+ */
+export function getDefaultOnboardingPick(
+  wallets: readonly WalletProtocolItem[]
+): ProtocolId[] {
+  const funded = wallets.filter(walletHoldsFunds).map((w) => w.protocol);
+  if (funded.length > 0) return funded;
+  const recommended = wallets.find((w) => w.protocol === 'lightning') ?? wallets[0];
+  return recommended ? [recommended.protocol] : [];
+}
+
+/**
  * Wallets that are switched off (or unavailable) but still hold funds — e.g. a payment that arrived
  * at an old address after the wallet was disabled. The UI must surface these, never hide them.
  */
