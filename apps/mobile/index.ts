@@ -7,7 +7,7 @@
  * 3. Expo Router entry
  */
 
-// Keep this first: keyring generation needs the native secure random source during onboarding.
+// Keep this first: later imports (keyring generation, the Spark SDK) read `crypto` while they load.
 import './src/polyfills';
 import 'expo-router/entry';
 

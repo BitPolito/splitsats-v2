@@ -9,6 +9,12 @@ export default {
     package: 'com.bitpolito.splitsats',
   },
   userInterfaceStyle: 'automatic',
+  ios: {
+    bundleIdentifier: 'com.bitpolito.splitsats',
+  },
+  android: {
+    package: 'com.bitpolito.splitsats',
+  },
   web: {
     bundler: 'metro',
   },
@@ -16,6 +22,7 @@ export default {
     'expo-router',
     ['expo-secure-store', { configureAndroidBackup: true, faceIDPermission: false }],
     ['./plugins/with-ios-deployment-target', { target: '15.1' }],
+    './plugins/with-ios-modular-pods',
   ],
   experiments: {
     typedRoutes: false,

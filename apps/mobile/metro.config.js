@@ -18,7 +18,9 @@ config.resolver.unstable_enablePackageExports = true;
 // Resolve TypeScript ESM-style `.js` imports (e.g. `./Card.js` -> `./Card.tsx` / `./Card.ts`).
 const defaultResolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName.startsWith('.') && moduleName.endsWith('.js')) {
+  // Only in our own sources: in a package, `index.mjs` importing `./index.js` would find itself.
+  const isOwnSource = !context.originModulePath.includes(`${path.sep}node_modules${path.sep}`);
+  if (isOwnSource && moduleName.startsWith('.') && moduleName.endsWith('.js')) {
     const base = moduleName.slice(0, -3);
     try {
       // Let Metro try its ordered platform/source extensions (.android.ts, .native.ts, .ts, …).

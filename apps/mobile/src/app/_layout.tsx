@@ -41,6 +41,15 @@ function RootNavigator() {
         <Stack.Screen name="settle/[groupId]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/appearance" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/servers" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="wallet/spark/index" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen
+          name="wallet/spark/receive"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen
+          name="wallet/spark/send"
+          options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+        />
         <Stack.Screen
           name="wallet/receive"
           options={{ presentation: 'modal', animation: 'slide_from_bottom' }}

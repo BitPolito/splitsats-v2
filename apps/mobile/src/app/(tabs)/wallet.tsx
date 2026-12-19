@@ -9,6 +9,7 @@ import {
   formatMinorCurrency,
   useBalances,
   usePreferences,
+  useSparkWallet,
   useWalletBackup,
   useWalletSelection,
   type WalletProtocolItem,
@@ -38,6 +39,7 @@ export default function WalletTabScreen() {
   const { wallets, totals } = useBalances();
   const { preferences, sync } = usePreferences();
   const { seedBackedUp, vtxoNeedsRefresh, vtxoRefreshDaysLeft, renewArkVtxo } = useWalletBackup();
+  const spark = useSparkWallet();
   const { hasAvailableWallets, hiddenFundedWallets, setWalletEnabled } = useWalletSelection();
 
   const [selectedWallet, setSelectedWallet] = useState<WalletProtocolItem | null>(null);
@@ -55,6 +57,17 @@ export default function WalletTabScreen() {
   const usdtWalletTitles = wallets
     .filter((w) => w.protocol === 'liquid' || w.protocol === 'rgb')
     .map((w) => w.title);
+
+  // With Spark as the only wallet there is nothing to pick, so skip the chooser.
+  const onlySpark = wallets.length === 1 && wallets[0]?.protocol === 'spark';
+  const statusOf = (w: WalletProtocolItem): string => {
+    if (w.protocol === 'spark') {
+      if (spark.phase === 'loading') return 'Opening…';
+      if (spark.phase === 'waiting-for-phrase') return 'Needs recovery phrase';
+      if (spark.error) return '● Offline';
+    }
+    return w.endpointUrl === 'Not configured' ? 'Coming soon' : '● Synced';
+  };
 
   return (
     <ScreenTransition
@@ -82,7 +95,7 @@ export default function WalletTabScreen() {
           <BalanceHeader
             eyebrow="Self-Custodial Total"
             primaryValue={formatBigIntGrouped(totals.totalBtcSats)}
-            primaryUnit="sats"
+            primaryUnit="sat"
             {...(usdtWalletTitles.length > 0
               ? {
                   subtitle: `+ ${formatMinorCurrency(totals.totalUsdtMinor, '', {
@@ -94,9 +107,9 @@ export default function WalletTabScreen() {
             {...(hasWallets
               ? {
                   primaryActionLabel: 'Receive QR',
-                  onPrimaryAction: () => router.push('/wallet/receive'),
+                  onPrimaryAction: () => router.push(onlySpark ? '/wallet/spark/receive' : '/wallet/receive'),
                   secondaryActionLabel: 'Send / Scan',
-                  onSecondaryAction: () => router.push('/wallet/send'),
+                  onSecondaryAction: () => router.push(onlySpark ? '/wallet/spark/send' : '/wallet/send'),
                 }
               : {})}
           />
@@ -190,10 +203,12 @@ export default function WalletTabScreen() {
                     title={w.title}
                     subtitle={w.subtitle}
                     primaryBalance={formatAssetAmount(w.primaryAsset, w.primaryConfirmed)}
-                    statusLabel={w.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
+                    statusLabel={statusOf(w)}
                     {...(secondary ? { secondaryBalance: secondary } : {})}
                     showDivider={idx > 0}
-                    onPress={() => setSelectedWallet(w)}
+                    onPress={() =>
+                      w.protocol === 'spark' ? router.push('/wallet/spark') : setSelectedWallet(w)
+                    }
                   />
                 );
               })}
@@ -211,7 +226,7 @@ export default function WalletTabScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <ProtocolBadge protocol={selectedWallet.protocol} label={selectedWallet.title} />
                 <Text variant="captionStrong" tone="success">
-                  {selectedWallet.endpointUrl === 'Not configured' ? '● Ready' : '● Synced'}
+                  {statusOf(selectedWallet)}
                 </Text>
               </View>
 
