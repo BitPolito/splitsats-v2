@@ -3,7 +3,8 @@
  *
  * Expo 53 defaults to iOS 15.1, but some pods still declare older targets that current Xcode
  * rejects. Set the app project directly and raise only those older pod targets after RN's
- * post-install hooks have run.
+ * post-install hooks have run. fmt 11.0.2 also needs C++17 with current Xcode's clang; all other
+ * pods keep React Native's selected C++ standard.
  */
 const { withDangerousMod, withPodfileProperties, withXcodeProject } = require('expo/config-plugins');
 const fs = require('fs');
@@ -41,6 +42,7 @@ module.exports = function withIosDeploymentTarget(config, { target = '15.1' } = 
         if current && Gem::Version.new(current) < Gem::Version.new('${target}')
           pod_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '${target}'
         end
+        pod_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17' if pod_target.name == 'fmt'
       end
     end
 `;
