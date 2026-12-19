@@ -24,7 +24,11 @@ export default function OnboardingWalletsScreen() {
   const [picked, setPicked] = useState<WalletId[]>(() => options.map((o) => o.wallet.protocol));
 
   useEffect(() => {
-    if (onboardingComplete) router.replace('/(tabs)');
+    if (onboardingComplete) {
+      // Completed onboarding must not remain in Android's back stack.
+      router.dismissAll();
+      router.replace('/(tabs)');
+    }
   }, [onboardingComplete, router]);
 
   const fundedIds = options.filter((o) => o.holdsFunds).map((o) => o.wallet.protocol);
