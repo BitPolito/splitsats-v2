@@ -41,6 +41,7 @@ export const bitpolitoTheme: ThemeContract = {
     danger: '#FB7185',
     dangerBg: 'rgba(251, 113, 133, 0.14)',
     border: '#243049',
+    toggleTrackOff: '#9CA8C2',
     dockSurface: 'rgba(20, 25, 38, 0.94)',
     dockBorder: '#2A3754',
     modalBackdrop: 'rgba(0, 0, 0, 0.65)',

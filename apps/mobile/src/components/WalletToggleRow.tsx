@@ -64,9 +64,8 @@ export function WalletToggleRow({
         pointerEvents="none"
         value={enabled}
         onValueChange={onPress}
-        trackColor={{ false: theme.colors.textSecondary, true: theme.colors.accent }}
-        thumbColor={enabled ? theme.colors.accentContrast : theme.colors.surface}
-        ios_backgroundColor={enabled ? theme.colors.accent : theme.colors.textSecondary}
+        trackColor={{ false: theme.colors.toggleTrackOff, true: theme.colors.accent }}
+        ios_backgroundColor={enabled ? theme.colors.accent : theme.colors.toggleTrackOff}
       />
     </Pressable>
   );

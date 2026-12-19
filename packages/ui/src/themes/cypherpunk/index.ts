@@ -48,6 +48,7 @@ export const cypherpunkTheme: ThemeContract = {
     danger: '#FF4D5E',
     dangerBg: 'rgba(255, 77, 94, 0.11)',
     border: '#1B2921',
+    toggleTrackOff: '#738C7E',
     dockSurface: 'rgba(9, 13, 11, 0.96)',
     dockBorder: '#1B2921',
     modalBackdrop: 'rgba(0, 0, 0, 0.80)',
