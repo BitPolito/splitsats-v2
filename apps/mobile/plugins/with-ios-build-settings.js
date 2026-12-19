@@ -1,18 +1,18 @@
 /**
- * Expo config plugin: keep the app and every pod at the supported minimum iOS version.
+ * Expo config plugin: iOS build settings the app needs on current Xcode.
  *
- * Expo 53 defaults to iOS 15.1, but some pods still declare older targets that current Xcode
- * rejects. Set the app project directly and raise only those older pod targets after RN's
- * post-install hooks have run. fmt 11.0.2 also needs C++17 with current Xcode's clang; all other
- * pods keep React Native's selected C++ standard.
+ * - @utexo/rgb-sdk-rn needs iOS 16; Expo 53 defaults to 15.1.
+ * - Xcode 27 rejects pods that still declare a target below iOS 15 (e.g. RNSVGFilters at 12.4).
+ * - fmt 11.0.2 (from React Native 0.79) does not compile as C++20 with Xcode 27's clang, so only
+ *   that pod is built as C++17.
  */
 const { withDangerousMod, withPodfileProperties, withXcodeProject } = require('expo/config-plugins');
 const fs = require('fs');
 const path = require('path');
 
-const MARKER = '# with-ios-deployment-target';
+const MARKER = '# with-ios-build-settings';
 
-module.exports = function withIosDeploymentTarget(config, { target = '15.1' } = {}) {
+module.exports = function withIosBuildSettings(config, { target }) {
   config = withPodfileProperties(config, (c) => {
     c.modResults['ios.deploymentTarget'] = target;
     return c;
@@ -32,6 +32,7 @@ module.exports = function withIosDeploymentTarget(config, { target = '15.1' } = 
       const podfile = path.join(c.modRequest.platformProjectRoot, 'Podfile');
       const source = fs.readFileSync(podfile, 'utf8');
       if (source.includes(MARKER)) return c;
+      // Must come after react_native_post_install, which resets the C++ standard on every pod.
       const anchor = source.match(/react_native_post_install\([\s\S]*?\n    \)\n/)?.[0];
       if (!anchor) throw new Error('Podfile has no react_native_post_install call to extend');
       const block = `

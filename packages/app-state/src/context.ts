@@ -26,6 +26,8 @@ import {
   resolveOnboardingPick,
   sanitizeWalletPick,
 } from './wallet-selection.js';
+import { applyRgbOverview, type RgbOverview, type RgbWalletController } from './rgb-wallet.js';
+import { useRgbRuntime, type RgbRuntime } from './hooks/useRgbWallet.js';
 
 export interface SplitSatsStoreValue {
   snapshot: AppStateSnapshot;
@@ -42,6 +44,8 @@ export interface SplitSatsStoreValue {
   completeWalletOnboarding: (enabled: readonly ProtocolId[]) => void;
   /** Enables or disables a wallet; disabling is refused while it holds funds or is the last one. */
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
+  /** Live RGB wallet runtime (phase `unavailable` when no controller was injected). */
+  rgb: RgbRuntime;
   /** The single recovery phrase behind every wallet. */
   recoveryPhrase: RecoveryPhraseActions;
 }
@@ -67,6 +71,11 @@ export interface SplitSatsStateProviderProps {
    */
   availableProtocols?: readonly ProtocolId[];
   /**
+   * RGB wallet injected by the composition root (apps/mobile). Build it on the same `keyring`: it
+   * opens once the phrase is loaded.
+   */
+  rgbWallet?: RgbWalletController;
+  /**
    * The app's recovery phrase vault, built by the composition root on top of the platform
    * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
    */
@@ -81,6 +90,7 @@ export interface SplitSatsStateProviderProps {
 export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
+  rgbWallet,
   keyring: keyringProp,
   children,
 }: SplitSatsStateProviderProps) {
@@ -350,6 +360,18 @@ export function SplitSatsStateProvider({
     [keyring]
   );
 
+  const rgbIndexer = rgbWallet?.endpoints.indexer ?? 'Not configured';
+  const rgb = useRgbRuntime(rgbWallet, snapshot.recoveryPhrase.status, {
+    onOverview: (overview: RgbOverview) => {
+      setSnapshot((prev) => ({
+        ...prev,
+        wallets: prev.wallets.map((w) =>
+          w.protocol === 'rgb' ? applyRgbOverview(w, overview, rgbIndexer) : w
+        ),
+      }));
+    },
+  });
+
   const value = useMemo<SplitSatsStoreValue>(
     () => ({
       snapshot,
@@ -364,6 +386,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      rgb,
       recoveryPhrase,
     }),
     [
@@ -379,6 +402,7 @@ export function SplitSatsStateProvider({
       markDebtSettled,
       completeWalletOnboarding,
       setWalletEnabled,
+      rgb,
       recoveryPhrase,
     ]
   );

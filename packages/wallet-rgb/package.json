@@ -6,10 +6,14 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
     "@splitsats/wallet-contract": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "echo \"No tests yet for @splitsats/wallet-rgb\""
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

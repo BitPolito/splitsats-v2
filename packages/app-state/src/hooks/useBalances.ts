@@ -21,7 +21,7 @@ export function useBalances() {
       } else {
         totalUsdtMinor += w.primaryConfirmed;
       }
-      if (w.secondaryAsset === 'L-BTC' && w.secondaryConfirmed !== undefined) {
+      if ((w.secondaryAsset === 'L-BTC' || w.secondaryAsset === 'BTC') && w.secondaryConfirmed !== undefined) {
         totalBtcSats += w.secondaryConfirmed;
       }
     }
