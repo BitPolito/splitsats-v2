@@ -2,6 +2,7 @@ export * from './types.js';
 export * from './formatting.js';
 export * from './defaults.js';
 export * from './wallet-selection.js';
+export * from './wallet-selection-persistence.js';
 export * from './recovery-phrase.js';
 export * from './context.js';
 export * from './hooks/useGroups.js';

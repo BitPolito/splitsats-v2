@@ -58,19 +58,25 @@ export function WalletToggleRow({
         ) : null}
       </View>
       <View
+        pointerEvents="none"
         style={{
-          paddingHorizontal: 10,
-          paddingVertical: 6,
-          borderRadius: theme.radii.xs,
-          backgroundColor: enabled ? theme.colors.accent : theme.colors.surfaceMuted,
+          width: theme.spacing.xl + theme.spacing.md,
+          height: theme.spacing.lg,
+          padding: (theme.spacing.lg - theme.spacing.md) / 2,
+          borderRadius: theme.radii.full,
+          justifyContent: 'center',
+          backgroundColor: enabled ? theme.colors.accent : theme.colors.toggleTrackOff,
         }}
       >
-        <Text
-          variant="label"
-          style={{ color: enabled ? theme.colors.accentContrast : theme.colors.textSecondary }}
-        >
-          {enabled ? 'ON' : 'OFF'}
-        </Text>
+        <View
+          style={{
+            width: theme.spacing.md,
+            height: theme.spacing.md,
+            borderRadius: theme.radii.full,
+            alignSelf: enabled ? 'flex-end' : 'flex-start',
+            backgroundColor: enabled ? theme.colors.accentContrast : theme.colors.surface,
+          }}
+        />
       </View>
     </Pressable>
   );

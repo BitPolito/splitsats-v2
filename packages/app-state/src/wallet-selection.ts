@@ -75,6 +75,50 @@ export function resolveOnboardingPick(
 }
 
 /**
+ * A low-friction first-run default: funded wallets stay visible; otherwise recommend Lightning,
+ * falling back to the first implemented wallet in builds without it.
+ */
+export function getDefaultOnboardingPick(
+  wallets: readonly WalletProtocolItem[]
+): ProtocolId[] {
+  const funded = wallets.filter(walletHoldsFunds).map((w) => w.protocol);
+  if (funded.length > 0) return funded;
+  const recommended = wallets.find((w) => w.protocol === 'lightning') ?? wallets[0];
+  return recommended ? [recommended.protocol] : [];
+}
+
+/** Reconciles a draft when wallet availability changes without erasing an intentional empty pick. */
+export function reconcileOnboardingDraftPick(
+  picked: readonly ProtocolId[],
+  wallets: readonly WalletProtocolItem[],
+  previousAvailable: readonly ProtocolId[],
+  nextAvailable: readonly ProtocolId[]
+): ProtocolId[] {
+  const nextWallets = wallets.filter((w) => nextAvailable.includes(w.protocol));
+  const sanitized = sanitizeWalletPick(picked, nextAvailable);
+  if (nextWallets.length === 0) return sanitized;
+  const availabilityArrived = previousAvailable.length === 0 && picked.length === 0;
+  const selectionDisappeared = picked.length > 0 && sanitized.length === 0;
+  return availabilityArrived || selectionDisappeared
+    ? getDefaultOnboardingPick(nextWallets)
+    : sanitized;
+}
+
+/** Toggles a draft wallet choice without allowing unavailable or funded wallets to be changed. */
+export function toggleOnboardingDraftPick<T extends readonly ProtocolId[]>(
+  picked: T,
+  protocol: ProtocolId,
+  wallets: readonly WalletProtocolItem[],
+  availableProtocols: readonly ProtocolId[]
+): T | ProtocolId[] {
+  if (!availableProtocols.includes(protocol)) return picked;
+  if (walletHoldsFunds(wallets.find((w) => w.protocol === protocol))) return picked;
+  return picked.includes(protocol)
+    ? picked.filter((p) => p !== protocol)
+    : [...picked, protocol];
+}
+
+/**
  * Wallets that are switched off (or unavailable) but still hold funds — e.g. a payment that arrived
  * at an old address after the wallet was disabled. The UI must surface these, never hide them.
  */

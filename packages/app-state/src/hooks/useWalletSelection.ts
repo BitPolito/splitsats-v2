@@ -20,7 +20,13 @@ export interface WalletSelectionOption {
 
 /** First-run wallet picker and Settings enable/disable toggles. */
 export function useWalletSelection() {
-  const { snapshot, completeWalletOnboarding, setWalletEnabled } = useSplitSatsStore();
+  const {
+    snapshot,
+    completeWalletOnboarding,
+    walletSelectionDraft,
+    toggleWalletSelectionDraft,
+    setWalletEnabled,
+  } = useSplitSatsStore();
   const selection = snapshot.walletSelection;
 
   const enabledProtocols = useMemo(() => resolveEnabledProtocols(selection), [selection]);
@@ -57,6 +63,8 @@ export function useWalletSelection() {
     options,
     hiddenFundedWallets,
     enabledProtocols,
+    walletSelectionDraft,
+    toggleWalletSelectionDraft,
     completeWalletOnboarding,
     setWalletEnabled,
     toggleWallet,

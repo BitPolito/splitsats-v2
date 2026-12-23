@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import React, { useEffect } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   formatAssetAmount,
   useWalletSelection,
@@ -7,52 +7,72 @@ import {
 } from '@splitsats/app-state';
 import { Button, Card, EmptyState, Text } from '@splitsats/ui';
 import { OnboardingFrame } from '../../components/OnboardingFrame.js';
+import {
+  normalizeOnboardingFlow,
+  onboardingStepCount,
+} from '../../components/onboarding-steps.js';
 import { WalletToggleRow } from '../../components/WalletToggleRow.js';
 
 type WalletId = WalletProtocolItem['protocol'];
 
-/** Picker shows what a wallet is for, not its sync status (nothing has synced yet). */
-function describeWallet(wallet: WalletProtocolItem): string {
-  return wallet.subtitle.split(' · ')[0] ?? wallet.subtitle;
-}
+/** Plain-language choices for users who do not know the underlying protocols. */
+const WALLET_DESCRIPTIONS: Record<WalletId, string> = {
+  ark: 'Bitcoin payments that can exit to the Bitcoin network',
+  spark: 'Fast Bitcoin payments, with Lightning compatibility',
+  lightning: 'Everyday Bitcoin payments · Recommended',
+  liquid: 'Bitcoin and USDT with extra transaction privacy',
+  rgb: 'Private USDT payments secured by Bitcoin',
+};
 
 /** First-run wallet picker — lists implemented wallets and saves which ones the user wants. */
 export default function OnboardingWalletsScreen() {
   const router = useRouter();
-  const { options, onboardingComplete, completeWalletOnboarding } = useWalletSelection();
-
-  const [picked, setPicked] = useState<WalletId[]>(() => options.map((o) => o.wallet.protocol));
+  const { flow } = useLocalSearchParams<{ flow?: 'create' | 'restore' }>();
+  const {
+    options,
+    hasAvailableWallets,
+    onboardingComplete,
+    walletSelectionDraft: picked,
+    toggleWalletSelectionDraft,
+    completeWalletOnboarding,
+  } = useWalletSelection();
+  const totalSteps = hasAvailableWallets
+    ? onboardingStepCount(normalizeOnboardingFlow(flow), true)
+    : 1;
 
   useEffect(() => {
-    if (onboardingComplete) router.replace('/(tabs)');
+    if (onboardingComplete) {
+      // Completed onboarding must not remain in Android's back stack.
+      router.dismissAll();
+      router.replace('/(tabs)');
+    }
   }, [onboardingComplete, router]);
 
   const fundedIds = options.filter((o) => o.holdsFunds).map((o) => o.wallet.protocol);
   const toggle = (protocol: WalletId) => {
     // A wallet that already holds funds (e.g. after a seed restore) can't be hidden.
     if (fundedIds.includes(protocol)) return;
-    setPicked((prev) =>
-      prev.includes(protocol) ? prev.filter((p) => p !== protocol) : [...prev, protocol]
-    );
+    toggleWalletSelectionDraft(protocol);
   };
 
+  const selectedCount = new Set([...picked, ...fundedIds]).size;
   const noneAvailable = options.length === 0;
   const continueLabel = noneAvailable
     ? 'Continue'
-    : picked.length === 0
+    : selectedCount === 0
       ? 'Pick at least one wallet'
-      : `Continue with ${picked.length} ${picked.length === 1 ? 'wallet' : 'wallets'}`;
+      : `Continue with ${selectedCount} ${selectedCount === 1 ? 'wallet' : 'wallets'}`;
 
   return (
     <OnboardingFrame
-      step={1}
-      totalSteps={2}
+      step={hasAvailableWallets ? totalSteps - 1 : 0}
+      totalSteps={totalSteps}
       footer={
         <>
           <Button
             label={continueLabel}
             fullWidth
-            disabled={!noneAvailable && picked.length === 0}
+            disabled={!noneAvailable && selectedCount === 0}
             onPress={() => completeWalletOnboarding(picked)}
           />
           <Button label="Back" variant="ghost" fullWidth onPress={() => router.back()} />
@@ -63,8 +83,8 @@ export default function OnboardingWalletsScreen() {
         Choose your wallets
       </Text>
       <Text variant="body" tone="secondary">
-        All wallets share your single recovery phrase. Pick the ones you want to see in the app; you
-        can change this any time in Settings.
+        Start with the wallet that fits how you want to pay. One recovery phrase covers every
+        wallet, and you can turn other wallets on or off later in Settings.
       </Text>
 
       {noneAvailable ? (
@@ -79,7 +99,7 @@ export default function OnboardingWalletsScreen() {
               key={wallet.protocol}
               protocol={wallet.protocol}
               title={wallet.title}
-              subtitle={describeWallet(wallet)}
+              subtitle={WALLET_DESCRIPTIONS[wallet.protocol]}
               enabled={holdsFunds || picked.includes(wallet.protocol)}
               {...(holdsFunds
                 ? {

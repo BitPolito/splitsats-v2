@@ -41,6 +41,7 @@ export const minimalLightTheme: ThemeContract = {
     danger: '#BE123C',
     dangerBg: '#FFF1F2',
     border: '#E4E4E7',
+    toggleTrackOff: '#52525B',
     dockSurface: 'rgba(255, 255, 255, 0.95)',
     dockBorder: '#E4E4E7',
     modalBackdrop: 'rgba(9, 9, 11, 0.45)',

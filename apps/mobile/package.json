@@ -32,13 +32,14 @@
     "react-native-web": "^0.20.0"
   },
   "devDependencies": {
-    "@types/react": "~19.0.14"
+    "@types/react": "~19.0.14",
+    "vitest": "5.1.2"
   },
   "scripts": {
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"No tests yet for @splitsats/mobile\""
+    "test": "vitest run"
   }
 }

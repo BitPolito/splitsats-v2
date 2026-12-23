@@ -48,6 +48,7 @@ export const politoDotMatrixLightTheme: ThemeContract = {
     danger: '#C81E3A',
     dangerBg: '#FDF0F2',
     border: '#E6E9F4',
+    toggleTrackOff: '#526076',
     dockSurface: 'rgba(255, 255, 255, 0.94)',
     dockBorder: 'rgba(0, 28, 224, 0.12)',
     modalBackdrop: 'rgba(15, 23, 42, 0.45)',

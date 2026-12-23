@@ -43,7 +43,9 @@ export default function OnboardingCreatePhraseScreen() {
     setError(null);
     try {
       await phrase.save(words);
-      if (hasAvailableWallets) router.replace('/onboarding/wallets');
+      if (hasAvailableWallets) {
+        router.replace({ pathname: '/onboarding/wallets', params: { flow: 'create' } });
+      }
       else completeWalletOnboarding([]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not save the recovery phrase');
