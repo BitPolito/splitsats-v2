@@ -19,6 +19,8 @@ export const bitpolitoTheme: ThemeContract = {
     accentText: '#8FA8FF',
     accentSecondary: '#001CE0',
     accentContrast: '#FFFFFF',
+    qrInk: '#0B0E16',
+    qrBackground: '#FFFFFF',
     brandMarkBg: '#001CE0',
     brandMarkFg: '#FFFFFF',
     brandMarkBorder: 'rgba(255, 255, 255, 0.12)',

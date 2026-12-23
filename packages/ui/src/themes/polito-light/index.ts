@@ -26,6 +26,8 @@ export const politoDotMatrixLightTheme: ThemeContract = {
     accentText: '#001CE0',
     accentSecondary: '#1F3DFF',
     accentContrast: '#FFFFFF',
+    qrInk: '#0F172A',
+    qrBackground: '#FFFFFF',
     brandMarkBg: '#001CE0',
     brandMarkFg: '#FFFFFF',
     brandMarkBorder: 'transparent',

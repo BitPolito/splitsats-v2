@@ -19,6 +19,8 @@ export const minimalLightTheme: ThemeContract = {
     accentText: '#18181B',
     accentSecondary: '#27272A',
     accentContrast: '#FFFFFF',
+    qrInk: '#18181B',
+    qrBackground: '#FFFFFF',
     brandMarkBg: '#18181B',
     brandMarkFg: '#FFFFFF',
     brandMarkBorder: 'transparent',
