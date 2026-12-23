@@ -5,7 +5,7 @@
   "description": "Decentralized, trust-minimized multi-protocol Bitcoin & Nostr expense-sharing mobile app",
   "packageManager": "pnpm@12.28.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "build": "turbo run build",

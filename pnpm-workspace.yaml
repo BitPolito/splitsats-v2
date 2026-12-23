@@ -4,3 +4,26 @@ packages:
 
 # Required for Expo / React Native Metro bundler inside a pnpm monorepo
 nodeLinker: hoisted
+
+# Security floors for transitive packages that Expo 53 / React Native 0.79 still pin to older
+# majors. Each selector names only the outdated range, so other majors in the tree are untouched.
+# Remove an entry once the Expo SDK upgrade brings in an up-to-date version by itself.
+overrides:
+  css-select@5: ^7.0.0
+  css-what: ^8.1.0
+  decode-uri-component: ^0.5.1
+  domutils: ^4.1.0
+  expo-router>semver: ^7.8.6
+  glob@10: ^14.0.0
+  image-size@1: ~2.0.4
+  minimatch@9: ^11.0.8
+  plist@3: ^5.0.1
+  postcss@8: ^8.5.23
+  tar@7: ^8.0.2
+  uuid@7: ^11.1.1
+
+# Adapt callers to the new major versions above. Each patch only changes how the dependency is called.
+patchedDependencies:
+  "@expo/cli@0.24.24": patches/@expo__cli@0.24.24.patch
+  metro@0.82.5: patches/metro@0.82.5.patch
+  query-string@7.1.3: patches/query-string@7.1.3.patch
