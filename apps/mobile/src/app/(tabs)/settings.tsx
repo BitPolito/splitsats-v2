@@ -149,6 +149,15 @@ export default function SettingsTabScreen() {
                 />
               ))
             )}
+            {walletOptions.some((o) => o.enabled) ? (
+              <SettingsRow
+                title="Receiving"
+                subtitle="Where incoming payments land"
+                chevron
+                showDivider
+                onPress={() => router.push('/settings/receiving')}
+              />
+            ) : null}
           </Card>
 
           <Text variant="label" tone="secondary" accessibilityRole="header">
