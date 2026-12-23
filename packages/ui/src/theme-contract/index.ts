@@ -49,6 +49,10 @@ export interface ThemeContract {
     accentText: string;
     accentSecondary: string;
     accentContrast: string;
+    /** QR code modules. Scanners need dark ink on a light ground in every theme. */
+    qrInk: string;
+    /** QR code ground and quiet zone; always light. */
+    qrBackground: string;
     brandMarkBg: string;
     brandMarkFg: string;
     brandMarkBorder: string;

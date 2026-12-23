@@ -26,6 +26,8 @@ export const cypherpunkTheme: ThemeContract = {
     accentText: '#00E676',
     accentSecondary: '#00C853',
     accentContrast: '#04120A',
+    qrInk: '#050A07',
+    qrBackground: '#FFFFFF',
     brandMarkBg: '#0B100D',
     brandMarkFg: '#00E676',
     brandMarkBorder: '#00E676',

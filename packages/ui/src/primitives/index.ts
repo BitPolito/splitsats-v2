@@ -7,3 +7,4 @@ export * from './ScreenHeader.js';
 export * from './BottomSheet.js';
 export * from './FloatingDock.js';
 export * from './ScreenTransition.js';
+export * from './ChipGroup.js';

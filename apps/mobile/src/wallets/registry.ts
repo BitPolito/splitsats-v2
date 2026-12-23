@@ -26,7 +26,7 @@ const WALLET_MANIFESTS = [
 
 declare const process: { env: Record<string, string | undefined> };
 
-function isPreviewAllWalletsEnabled(): boolean {
+export function isPreviewAllWalletsEnabled(): boolean {
   return __DEV__ && process.env.EXPO_PUBLIC_PREVIEW_ALL_WALLETS === '1';
 }
 

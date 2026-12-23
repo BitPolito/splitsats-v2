@@ -7,13 +7,14 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import type { ProtocolId } from '@splitsats/wallet-contract';
+import type { ProtocolId, ReceiveMethod } from '@splitsats/wallet-contract';
 import {
   createMemorySeedPort,
   createRecoveryPhraseKeyring,
   type RecoveryPhraseKeyring,
 } from '@splitsats/core';
 import { createEmptyAppSnapshot } from './defaults.js';
+import type { ReceiveCodeSource } from './receive.js';
 import type {
   AppStateSnapshot,
   DisplayUnit,
@@ -44,6 +45,12 @@ export interface SplitSatsStoreValue {
   setWalletEnabled: (protocol: ProtocolId, enabled: boolean) => WalletToggleResult;
   /** The single recovery phrase behind every wallet. */
   recoveryPhrase: RecoveryPhraseActions;
+  /** Saves which wallet a receive method lands in; `null` goes back to the default. */
+  setReceivePick: (method: ReceiveMethod, protocol: ProtocolId | null) => void;
+  /** Saves the user's payment-priority order. */
+  setReceivePriority: (priority: readonly ReceiveMethod[]) => void;
+  /** Creates receive codes from the wallets; `null` until wallets are wired in. */
+  receiveSource: ReceiveCodeSource | null;
 }
 
 export interface RecoveryPhraseActions {
@@ -71,6 +78,8 @@ export interface SplitSatsStateProviderProps {
    * SecureSeedPort. Defaults to an in-memory vault (tests, UI previews).
    */
   keyring?: RecoveryPhraseKeyring;
+  /** Creates receive codes from the running wallets. Without one, Receive says wallets aren't connected. */
+  receiveSource?: ReceiveCodeSource;
   children: React.ReactNode;
 }
 
@@ -82,6 +91,7 @@ export function SplitSatsStateProvider({
   initialSnapshot,
   availableProtocols,
   keyring: keyringProp,
+  receiveSource,
   children,
 }: SplitSatsStateProviderProps) {
   const [fallbackKeyring] = useState(() => createRecoveryPhraseKeyring(createMemorySeedPort()));
@@ -288,6 +298,19 @@ export function SplitSatsStateProvider({
     [snapshot.walletSelection, snapshot.wallets]
   );
 
+  const setReceivePick = useCallback((method: ReceiveMethod, protocol: ProtocolId | null) => {
+    setSnapshot((prev) => {
+      const picks = { ...prev.receive.picks };
+      if (protocol) picks[method] = protocol;
+      else delete picks[method];
+      return { ...prev, receive: { ...prev.receive, picks } };
+    });
+  }, []);
+
+  const setReceivePriority = useCallback((priority: readonly ReceiveMethod[]) => {
+    setSnapshot((prev) => ({ ...prev, receive: { ...prev.receive, priority: [...priority] } }));
+  }, []);
+
   // A fixture snapshot that already settles the phrase (UI previews) skips the vault read.
   const [loadsPhrase] = useState(() => snapshot.recoveryPhrase.status === 'loading');
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -365,6 +388,9 @@ export function SplitSatsStateProvider({
       completeWalletOnboarding,
       setWalletEnabled,
       recoveryPhrase,
+      setReceivePick,
+      setReceivePriority,
+      receiveSource: receiveSource ?? null,
     }),
     [
       snapshot,
@@ -380,6 +406,9 @@ export function SplitSatsStateProvider({
       completeWalletOnboarding,
       setWalletEnabled,
       recoveryPhrase,
+      setReceivePick,
+      setReceivePriority,
+      receiveSource,
     ]
   );
 

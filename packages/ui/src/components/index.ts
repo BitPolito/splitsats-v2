@@ -8,3 +8,4 @@ export * from './HealthBanner.js';
 export * from './ProtocolRow.js';
 export * from './EmptyState.js';
 export * from './ThemePreviewTile.js';
+export * from './QrCode.js';

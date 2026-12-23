@@ -49,17 +49,44 @@ export interface PeerTransportPort {
   ): () => void;
 }
 
+/**
+ * How a payer sends: the kind of code a wallet hands out. Several wallets can offer the same
+ * method (a BOLT11 invoice from Spark, Ark or Liquid), so the app picks exactly one wallet per method.
+ */
+export type ReceiveMethod = 'lightning' | 'onchain' | 'spark' | 'ark' | 'liquid' | 'rgb';
+
+/** One way a wallet can receive, as reported by `WalletProtocol.getReceiveMethods()`. */
+export interface ReceiveMethodInfo {
+  method: ReceiveMethod;
+  /** Assets this wallet can receive through the method. */
+  assets: readonly AssetId[];
+  /** `native`: the wallet's own rail. `swap`: through a trustless swap (e.g. a Boltz reverse swap). */
+  route: 'native' | 'swap';
+  /**
+   * What happens after the payer sends: spendable at once, after on-chain confirmations, after a
+   * claim step (Spark static deposit), or after the next round (Ark boarding).
+   */
+  arrival: 'instant' | 'confirmations' | 'claim' | 'next-round';
+  /** The same code can safely be shown many times (Spark/Ark address, Spark static deposit address). */
+  reusable: boolean;
+}
+
 export interface ReceiveEndpoint {
   protocol: ProtocolId;
   asset: AssetId;
   /** Payment string (BOLT11/BOLT12, Ark address, Spark address, Liquid blinded address, RGB invoice). */
   uri: string;
   expiresAt?: number;
+  /** The method this code is for. Wallets set it when they offer more than one method. */
+  method?: ReceiveMethod;
+  /** True when the code can be shown many times; false or absent means one payment only. */
+  reusable?: boolean;
 }
 
 /** Published inside a member's encrypted Nostr group profile for automatic cross-protocol settlement matching. */
 export interface UnifiedReceivePayload {
   recipientPubkey: string;
+  /** In the recipient's order of preference: payers use the first one they can pay directly. */
   endpoints: ReceiveEndpoint[];
 }
 
@@ -121,10 +148,18 @@ export interface WalletProtocol {
   sync(): Promise<ProtocolHealthStatus>;
   getBalances(): Promise<AssetBalance[]>;
 
+  /**
+   * Ways this wallet can receive. Optional so wallets can adopt it gradually; when absent the app
+   * uses a built-in table per protocol (`@splitsats/core` receive module).
+   */
+  getReceiveMethods?(): readonly ReceiveMethodInfo[];
+
   createReceiveEndpoint(params: {
     asset: AssetId;
     amount?: bigint;
     memo?: string;
+    /** Which kind of code to create. Omitted: the wallet's own default (e.g. its native address). */
+    method?: ReceiveMethod;
   }): Promise<ReceiveEndpoint>;
 
   quotePayment(

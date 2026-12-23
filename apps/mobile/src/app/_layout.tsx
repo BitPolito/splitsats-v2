@@ -40,6 +40,7 @@ function RootNavigator() {
         />
         <Stack.Screen name="settle/[groupId]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/appearance" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="settings/receiving" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings/servers" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen
           name="wallet/receive"
