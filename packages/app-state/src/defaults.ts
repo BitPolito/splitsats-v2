@@ -101,6 +101,7 @@ export function createEmptyAppSnapshot(): AppStateSnapshot {
       enabledProtocols: [],
       onboardingComplete: false,
     },
+    receive: { picks: {}, priority: [] },
     incomingRgb: null,
     recoveryWords: null,
     recoveryPhrase: { status: 'loading', error: null },

@@ -1,4 +1,4 @@
-import type { AssetId, ProtocolId } from '@splitsats/wallet-contract';
+import type { AssetId, ProtocolId, ReceiveMethod } from '@splitsats/wallet-contract';
 
 export type DisplayUnit = 'sats' | 'eur';
 export type RelaySyncStatus = 'connected' | 'degraded' | 'offline';
@@ -160,6 +160,14 @@ export type WalletDisableBlockReason = 'not-enabled' | 'last-enabled' | 'holds-f
 export type WalletToggleResult =
   { ok: true } | { ok: false; reason: WalletDisableBlockReason | 'not-available' };
 
+/** Where incoming payments land and how the user prefers to be paid. */
+export interface ReceivePreferences {
+  /** The wallet each method lands in. Missing, turned-off or unable picks fall back to the default order. */
+  picks: Partial<Record<ReceiveMethod, ProtocolId>>;
+  /** Methods in the order the user prefers to be paid. Empty means the default display order. */
+  priority: readonly ReceiveMethod[];
+}
+
 export interface AppStateSnapshot {
   preferences: UserPreferences;
   sync: SyncDiagnostics;
@@ -168,6 +176,7 @@ export interface AppStateSnapshot {
   debts: readonly GroupDebtItem[];
   wallets: readonly WalletProtocolItem[];
   walletSelection: WalletSelectionState;
+  receive: ReceivePreferences;
   incomingRgb: IncomingRgbTransfer | null;
   /** The app's single recovery phrase, once loaded from the vault or saved in onboarding. */
   recoveryWords: readonly string[] | null;
