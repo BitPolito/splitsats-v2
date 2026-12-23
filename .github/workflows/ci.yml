@@ -1,10 +1,11 @@
-# CI Pipeline Placeholder
+# CI: runs on every pull request and on pushes to main.
 #
-# What should sit here:
-# - Trigger on pull_request and push to main
-# - Install pnpm workspace dependencies with caching
-# - Run `pnpm typecheck`, `pnpm lint` (including module boundary checks), and `pnpm test` via Turborepo
-# - Optional scheduled / release job: Expo Prebuild native linker smoke test for iOS & Android
+# - verify: lockfile install, typecheck, lint (including the AGENTS.md layer boundaries), tests
+# - bundle: Metro bundles for iOS and Android, which catch imports that typecheck misses
+# - dependency-review: fails a pull request that adds a dependency with a known high-severity
+#   vulnerability (it compares against the base branch, so existing findings do not fail it)
+#
+# Actions are pinned to commit SHAs. Native iOS/Android builds are not covered here.
 name: CI
 
 on:
@@ -12,9 +13,60 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  EXPO_NO_TELEMETRY: 1
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "Configure pnpm + turbo typecheck/lint/test once dependencies are installed"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+        if: ${{ !cancelled() }}
+      - run: pnpm test
+        if: ${{ !cancelled() }}
+
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @splitsats/mobile exec expo export --platform ios --platform android
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
