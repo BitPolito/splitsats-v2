@@ -24,3 +24,12 @@ export interface NostrSyncEngine extends PeerTransportPort {
     memberPubkey: string
   ): Promise<UnifiedReceivePayload | null>;
 }
+
+// Experimental lifecycle APIs. The application sync engine awaits protocol review.
+export { openExperimentalMarmot, type ExperimentalOptions } from './marmot-client.js';
+export type { MarmotGroups, RelayLists } from './marmot-groups.js';
+export type { MarmotSigner } from './marmot-signer.js';
+export { sqliteStorage, type StorageProvider, type SQLiteHost } from './marmot-storage.js';
+export { normalizeRelayUrl, relayUrls } from './relay-url.js';
+export { RelayPool, type RelayOptions, type RelayOutbox } from './relay-pool.js';
+export { marmotNetwork } from './marmot-network.js';
