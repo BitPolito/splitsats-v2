@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { afterEach, expect, it, vi } from 'vitest';
-import { openExperimentalMarmot } from '../marmot-client.js';
+import { openExperimentalMarmot } from '@splitsats/core/marmot';
 import { InMemoryRelay } from '../in-memory-relay.js';
 import { bindSigner } from '../marmot-signer.js';
 import { identity, allowRelay, inbox, relay, temporaryStorage } from './fixtures.js';
