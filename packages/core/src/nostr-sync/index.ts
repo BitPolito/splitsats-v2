@@ -24,3 +24,12 @@ export interface NostrSyncEngine extends PeerTransportPort {
     memberPubkey: string
   ): Promise<UnifiedReceivePayload | null>;
 }
+
+// Keep the experimental SDK out of Metro when callers import the core package.
+// Runtime APIs are available explicitly from @splitsats/core/marmot.
+export type { ExperimentalOptions } from './marmot-client.js';
+export type { MarmotGroups, RelayLists } from './marmot-groups.js';
+export type { MarmotSigner } from './marmot-signer.js';
+export type { StorageProvider, SQLiteHost } from './marmot-storage.js';
+export { normalizeRelayUrl, relayUrls } from './relay-url.js';
+export { RelayPool, type RelayOptions, type RelayOutbox } from './relay-pool.js';
