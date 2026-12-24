@@ -11,7 +11,6 @@ import {
   HealthBanner,
   ScreenTransition,
   StackScreenHeader,
-  Text,
   useTheme,
 } from '@splitsats/ui';
 

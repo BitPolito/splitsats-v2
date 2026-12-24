@@ -5,17 +5,20 @@
   "description": "Decentralized, trust-minimized multi-protocol Bitcoin & Nostr expense-sharing mobile app",
   "packageManager": "pnpm@12.28.0",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "lint": "turbo run lint",
+    "lint": "eslint .",
     "clean": "turbo run clean"
   },
   "devDependencies": {
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "turbo": "^2.4.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "typescript-eslint": "^8.77.0"
   }
 }
